@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提案二 桌號與電視總控｜UT 後台功能提案 畫面</title>
+<meta name="description" content="設置頁的「桌號」多一個作用：選了哪桌，那桌電視就顯示本場；取消的桌轉為閒置。所有電視集中在工作臺總控。">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Noto Sans TC',system-ui,sans-serif;color:#1f2937;background:#eef0f3}
+a{color:#3b6fd8}a:hover{color:#2a54ad}
+.side p{margin:0;padding:10px 20px;font-size:14px;color:#fff}
+.num{width:100%;box-sizing:border-box;height:40px;border:1px solid #d1d5db;border-radius:8px;padding:0 12px;font:inherit;font-size:16px;text-align:center;background:#fff}
+.num:focus{outline:2px solid #5b8def;outline-offset:1px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th,.t td{padding:10px 12px;border-bottom:1px solid #eef0f3;text-align:center}
+.t thead th{background:#f7f8fa;font-weight:700;color:#4b5563}
+.t tbody tr:last-child td{border-bottom:0}
+.side button{display:block;width:100%;text-align:left;border:0;background:none;color:#fff;font:inherit;font-size:14px;padding:10px 20px 10px 32px;cursor:pointer;min-height:40px}
+.m{border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px}
+.m th,.m td{padding:4px 5px;text-align:center;border-bottom:1px solid #f0f1f4;white-space:nowrap}
+.m thead th{background:#f7f8fa;position:sticky;top:0;z-index:1}
+.m tbody th{background:#fafbfc;text-align:left;padding-left:10px}
+.cell{width:62px;height:32px;border:1px solid #d1d5db;border-radius:6px;text-align:center;font:inherit;font-size:13px;background:#fff}
+.tv{background:#0d1226;color:#fff;border-radius:10px;aspect-ratio:16/9;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;font-size:12px;border:3px solid #2b324a}
+.side button{display:block;width:100%;text-align:left;border:0;background:none;color:#fff;font:inherit;font-size:14px;padding:10px 20px;cursor:pointer;min-height:40px}
+.lb{font-size:14px;font-weight:700;margin-bottom:6px;display:block}
+.box{height:40px;border:1px solid #d1d5db;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;background:#fff}
+.chip{min-height:44px;min-width:76px;padding:0 14px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+</style>
+<style>
+.utbar{background:#141b33;color:#fff;font-family:'Noto Sans TC',system-ui,sans-serif;padding:10px max(2vw,14px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;position:relative;z-index:50}
+.utbar a{color:#fff;text-decoration:none}
+.utbar .home{font-size:14px;padding:8px 12px;border:1px solid #3a4260;border-radius:99px;white-space:nowrap}
+.utbar .home:hover{background:#232c4d}
+.utbar .ttl{font-weight:700;font-size:16px;flex:1 1 240px;min-width:0}
+.utbar .ttl small{display:block;font-weight:400;font-size:13px;color:#aab4d4}
+.utbar .sw{display:flex;gap:6px;flex-wrap:wrap}
+.utbar .sw a{font-size:14px;padding:8px 14px;border-radius:99px;background:#232c4d}
+.utbar .sw a[aria-current=page]{background:#5b8def;font-weight:700}
+.utbar details{flex:1 1 100%;font-size:14px;color:#d8def2}
+.utbar summary{cursor:pointer;color:#ffd84a;font-weight:700;width:max-content}
+.utbar details p{margin:6px 0 2px;max-width:880px;line-height:1.6}
+.utbar a:focus-visible,.utbar summary:focus-visible{outline:2px solid #ffd84a;outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="utbar">
+<a class="home" href="index.html">← 全部提案</a>
+<div class="ttl">提案二：桌號連動電視與工作臺總控<small>設置選桌號 → 電視連動；工作臺總控所有電視</small></div>
+
+<details><summary>怎麼操作</summary><p>在「錦標賽 › 設置」的桌號下拉勾選或取消桌號（畫面與原版後台相同），再點左側「工作臺」看電視總控：選到的桌電視顯示本場，取消的桌轉為閒置。在工作臺點任一台電視可遠端操控該場。</p></details>
+</header>
+<div id="root"></div>
+<script type="text/x-dc-template" id="dc-tpl">
+
+<div style="min-height: 1900px; display: flex; flex-wrap: wrap">
+<nav class="side" style="flex: 1 1 200px; max-width: 220px; background: linear-gradient(180deg,#3a5fc4,#4b7fe6); padding: 12px 0">
+<p style="font-size: 20px; font-weight: 700; padding-bottom: 18px">TexasVIP.io</p>
+<button onClick="{{goDash}}" style="{{navDash}}">工作臺</button>
+<p style="font-weight: 700">錦標賽管理</p><p style="padding-left: 32px">錦標賽模板</p>
+<button onClick="{{goTour}}" style="padding-left: 32px; {{navTour}}">錦標賽</button>
+<p style="padding-left: 32px">盲注結構</p><p style="padding-left: 32px">獎項發放</p><p style="padding-left: 32px">獎池提撥</p><p>會員管理</p><p>優惠券管理</p><p>活動折抵管理</p><p>俱樂部收支</p><p>發票管理</p><p>報表</p><p>個人信息</p>
+</nav>
+<sc-if value="{{isTour}}" hint-placeholder-val="{{ true }}">
+<main style="flex: 999 1 560px; min-width: 0; padding: 16px 0 40px; display: flex; flex-direction: column; gap: 14px; background: #eef0f3">
+<div style="font-size: 14px; color: #1f2937; padding: 0 6px">錦標賽管理 / 錦標賽</div>
+<h1 style="margin: 0; font-size: 18px; padding: 0 6px">3400限時錦標賽#（11277）</h1>
+<div role="tablist" style="display: flex; gap: 4px; background: #fff; padding: 6px; border-radius: 8px; align-self: flex-start; margin-left: 6px; box-shadow: 0 1px 4px rgba(0,0,0,0.12)">
+<button style="border: 0; background: none; padding: 8px 14px; font: inherit; font-size: 14px">選手</button>
+<button style="border: 0; background: none; padding: 8px 14px; font: inherit; font-size: 14px">盲注</button>
+<button style="border: 0; background: none; padding: 8px 14px; font: inherit; font-size: 14px">時鐘</button>
+<button aria-selected="true" style="border: 0; background: #5b8def; color: #fff; padding: 8px 14px; font: inherit; font-size: 14px; border-radius: 6px">設置</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; padding: 0 6px; align-items: flex-start"><div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px"><section style="background: #fff; border-radius: 6px; display: flex; flex-direction: column">
+<h2 style="margin: 0; font-size: 18px; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; display: flex; gap: 10px; align-items: center"><span style="width: 4px; height: 18px; background: #5b8def; border-radius: 2px"></span>基本信息（1/2）</h2>
+<div style="padding: 14px 16px 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px">
+<div><span class="lb"><span style="color: #ef4444">*</span> 錦標賽名稱</span><div class="box">3400限時錦標賽#</div></div>
+<div><span class="lb"><span style="color: #ef4444">*</span> 計劃開始時間</span><div class="box">2026-12-12 23:07:00</div></div>
+<div><span class="lb"><span style="color: #ef4444">*</span> 報名費</span><div style="display: flex"><div class="box" style="flex: 1; border-radius: 8px 0 0 8px">3000</div><span class="box" style="width: 32px; border-radius: 0 8px 8px 0; background: #e5e7eb; border-left: 0">元</span></div></div>
+<div><span class="lb"><span style="color: #ef4444">*</span> 行政費</span><div style="display: flex"><div class="box" style="flex: 1; border-radius: 8px 0 0 8px">400</div><span class="box" style="width: 32px; border-radius: 0 8px 8px 0; background: #e5e7eb; border-left: 0">元</span></div></div>
+<div><span class="lb"><span style="color: #ef4444">*</span> 盲注</span><div class="box" style="justify-content: space-between; padding: 0 12px">3400TLT限時錦標賽<span aria-hidden="true">⌄</span></div></div>
+<div><span class="lb"><span style="color: #ef4444">*</span> 起始籌碼</span><div class="box">50000</div></div>
+<div style="grid-column: 1 / -1; position: relative"><span class="lb"><span style="color: #ef4444">*</span> 桌號</span>
+<button onClick="{{toggleDrop}}" aria-expanded="{{dropOpen}}" style="width: 100%; min-height: 40px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 4px 12px; font: inherit; cursor: pointer">
+<span style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{chips}}" as="c" hint-placeholder-count="1"><span style="background: #e8f0ff; color: #3b6fd8; font-size: 13px; padding: 2px 8px; border-radius: 6px">第{{c}}桌 ×</span></sc-for></span><span aria-hidden="true">⌄</span></button>
+<sc-if value="{{dropOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; right: 0; top: 70px; z-index: 5; background: #fff; border: 1px solid #d1d5db; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,0.12); max-height: 260px; overflow: auto; padding: 4px">
+<sc-for list="{{opts}}" as="o" hint-placeholder-count="12"><button onClick="{{o.toggle}}" style="{{o.style}}"><span>第{{o.n}}桌</span><span style="font-size: 12px; color: #9ca3af">{{o.sub}}</span></button></sc-for>
+</div>
+</sc-if>
+</div>
+<div><span class="lb">額外獎項提撥</span><div class="box">500</div></div>
+</div>
+</section><section style="background: #fff; border-radius: 6px"><h2 style="margin: 0; font-size: 17px; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; display: flex; gap: 10px; align-items: center"><span style="width: 4px; height: 18px; background: #5b8def; border-radius: 2px"></span>活動詳情</h2><div style="padding: 14px 16px 18px"><span class="lb">活動詳情</span><div style="border: 1px solid #d1d5db; border-radius: 8px; padding: 8px 12px; font-size: 14px; white-space: pre-line; line-height: 1.6">3400TLT 限時錦標賽
+起始計分牌：50,000
+比賽時長：120分鐘+5分鐘休息</div></div></section><section style="background: #fff; border-radius: 6px; display: flex; flex-direction: column"><h2 style="margin: 0; font-size: 17px; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; display: flex; gap: 10px; align-items: center"><span style="width: 4px; height: 18px; background: #5b8def; border-radius: 2px"></span>截止買入</h2><div style="padding: 14px 16px 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px"><div><span class="lb"><span style="color: #ef4444">*</span> 截止買入</span><div style="height: 40px; display: flex; align-items: center; font-size: 14px"><span style="display: inline-flex; gap: 6px; align-items: center; margin-right: 18px"><span style="width: 14px; height: 14px; border-radius: 99px; border: 2px solid #5b8def; box-shadow: inset 0 0 0 3px #fff; background: #5b8def"></span>有</span><span style="display: inline-flex; gap: 6px; align-items: center; margin-right: 18px"><span style="width: 14px; height: 14px; border-radius: 99px; border: 2px solid #9ca3af; box-shadow: inset 0 0 0 3px #fff; background: #fff"></span>無</span></div></div><div><span class="lb"><span style="color: #ef4444">*</span> 截止買入級數</span><div class="box">2</div></div></div></section><section style="background: #fff; border-radius: 6px; display: flex; flex-direction: column"><h2 style="margin: 0; font-size: 17px; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; display: flex; gap: 10px; align-items: center"><span style="width: 4px; height: 18px; background: #5b8def; border-radius: 2px"></span>重購設定</h2><div style="padding: 14px 16px 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px"><div><span class="lb"><span style="color: #ef4444">*</span> 重購</span><div style="height: 40px; display: flex; align-items: center; font-size: 14px"><span style="display: inline-flex; gap: 6px; align-items: center; margin-right: 18px"><span style="width: 14px; height: 14px; border-radius: 99px; border: 2px solid #5b8def; box-shadow: inset 0 0 0 3px #fff; background: #5b8def"></span>有</span><span style="display: inline-flex; gap: 6px; align-items: center; margin-right: 18px"><span style="width: 14px; height: 14px; border-radius: 99px; border: 2px solid #9ca3af; box-shadow: inset 0 0 0 3px #fff; background: #fff"></span>無</span></div></div><div><span class="lb"><span style="color: #ef4444">*</span> 重購級數</span><div class="box">2</div></div><div><span class="lb"><span style="color: #ef4444">*</span> 重購次數</span><div class="box">4</div></div><div><span class="lb"><span style="color: #ef4444">*</span> 重購籌碼數</span><div class="box">50000</div></div><div><span class="lb"><span style="color: #ef4444">*</span> 重購費</span><div style="display: flex"><div class="box" style="flex: 1; border-radius: 8px 0 0 8px">3000</div><span class="box" style="width: 32px; border-radius: 0 8px 8px 0; background: #e5e7eb; border-left: 0">元</span></div></div></div></section><section style="background: #fff; border-radius: 6px; display: flex; flex-direction: column"><h2 style="margin: 0; font-size: 17px; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; display: flex; gap: 10px; align-items: center"><span style="width: 4px; height: 18px; background: #5b8def; border-radius: 2px"></span>增購設定</h2><div style="padding: 14px 16px 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px"><div><span class="lb"><span style="color: #ef4444">*</span> 增購</span><div style="height: 40px; display: flex; align-items: center; font-size: 14px"><span style="display: inline-flex; gap: 6px; align-items: center; margin-right: 18px"><span style="width: 14px; height: 14px; border-radius: 99px; border: 2px solid #9ca3af; box-shadow: inset 0 0 0 3px #fff; background: #fff"></span>有</span><span style="display: inline-flex; gap: 6px; align-items: center; margin-right: 18px"><span style="width: 14px; height: 14px; border-radius: 99px; border: 2px solid #5b8def; box-shadow: inset 0 0 0 3px #fff; background: #5b8def"></span>無</span></div></div><div><span class="lb"><span style="color: #ef4444">*</span> 增購級數</span><div class="box">2</div></div><div><span class="lb"><span style="color: #ef4444">*</span> 增購次數</span><div class="box">4</div></div><div><span class="lb"><span style="color: #ef4444">*</span> 增購籌碼數</span><div class="box">50000</div></div><div><span class="lb"><span style="color: #ef4444">*</span> 增購費</span><div style="display: flex"><div class="box" style="flex: 1; border-radius: 8px 0 0 8px">3000</div><span class="box" style="width: 32px; border-radius: 0 8px 8px 0; background: #e5e7eb; border-left: 0">元</span></div></div></div></section><section style="background: #fff; border-radius: 6px; display: flex; flex-direction: column"><h2 style="margin: 0; font-size: 17px; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; display: flex; gap: 10px; align-items: center"><span style="width: 4px; height: 18px; background: #5b8def; border-radius: 2px"></span>再入設定</h2><div style="padding: 14px 16px 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px"><div><span class="lb"><span style="color: #ef4444">*</span> 再入</span><div style="height: 40px; display: flex; align-items: center; font-size: 14px"><span style="display: inline-flex; gap: 6px; align-items: center; margin-right: 18px"><span style="width: 14px; height: 14px; border-radius: 99px; border: 2px solid #9ca3af; box-shadow: inset 0 0 0 3px #fff; background: #fff"></span>有</span><span style="display: inline-flex; gap: 6px; align-items: center; margin-right: 18px"><span style="width: 14px; height: 14px; border-radius: 99px; border: 2px solid #5b8def; box-shadow: inset 0 0 0 3px #fff; background: #5b8def"></span>無</span></div></div><div><span class="lb"><span style="color: #ef4444">*</span> 再入級數</span><div class="box">0</div></div><div><span class="lb"><span style="color: #ef4444">*</span> 再入次數</span><div class="box">0</div></div><div><span class="lb"><span style="color: #ef4444">*</span> 再入籌碼數</span><div class="box">50000</div></div><div><span class="lb"><span style="color: #ef4444">*</span> 再入費</span><div style="display: flex"><div class="box" style="flex: 1; border-radius: 8px 0 0 8px">3000</div><span class="box" style="width: 32px; border-radius: 0 8px 8px 0; background: #e5e7eb; border-left: 0">元</span></div></div></div></section><section style="background: #fff; border-radius: 6px; display: flex; flex-direction: column"><h2 style="margin: 0; font-size: 17px; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; display: flex; gap: 10px; align-items: center"><span style="width: 4px; height: 18px; background: #5b8def; border-radius: 2px"></span>APP预约</h2><div style="padding: 14px 16px 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px"><div><span class="lb"><span style="color: #ef4444">*</span> APP预约</span><div style="height: 40px; display: flex; align-items: center; font-size: 14px"><span style="display: inline-flex; gap: 6px; align-items: center; margin-right: 18px"><span style="width: 14px; height: 14px; border-radius: 99px; border: 2px solid #9ca3af; box-shadow: inset 0 0 0 3px #fff; background: #fff"></span>允許</span><span style="display: inline-flex; gap: 6px; align-items: center; margin-right: 18px"><span style="width: 14px; height: 14px; border-radius: 99px; border: 2px solid #5b8def; box-shadow: inset 0 0 0 3px #fff; background: #5b8def"></span>不允許</span></div></div></div></section></div><div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px"><section style="background: #fff; border-radius: 6px; display: flex; flex-direction: column"><h2 style="margin: 0; font-size: 17px; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; display: flex; gap: 10px; align-items: center"><span style="width: 4px; height: 18px; background: #5b8def; border-radius: 2px"></span>基本信息（2/2）</h2><div style="padding: 14px 16px 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px"><div><span class="lb"><span style="color: #ef4444">*</span> 遊戲類型</span><div class="box" style="justify-content: space-between; padding: 0 12px">德州撲克<span aria-hidden="true">⌄</span></div></div><div><span class="lb"><span style="color: #ef4444">*</span> 下注類型</span><div class="box" style="justify-content: space-between; padding: 0 12px">無限制<span aria-hidden="true">⌄</span></div></div><div><span class="lb"><span style="color: #ef4444">*</span> 錦標賽類型</span><div class="box" style="justify-content: space-between; padding: 0 12px">限時<span aria-hidden="true">⌄</span></div></div><div><span class="lb"><span style="color: #ef4444">*</span> 會員專享</span><div class="box" style="justify-content: space-between; padding: 0 12px">網上公開<span aria-hidden="true">⌄</span></div></div><div><span class="lb"><span style="color: #ef4444">*</span> 每桌人數</span><div class="box">9</div></div><div><span class="lb"><span style="color: #ef4444">*</span> 最大人數</span><div class="box">9</div></div><div><span class="lb"><span style="color: #ef4444">*</span> 最小人數</span><div class="box">4</div></div></div></section><section style="background: #fff; border-radius: 6px"><h2 style="margin: 0; font-size: 17px; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; display: flex; gap: 10px; align-items: center"><span style="width: 4px; height: 18px; background: #5b8def; border-radius: 2px"></span>獎項分配設定</h2><div style="padding: 14px 16px 18px; display: flex; flex-direction: column; gap: 8px"><div style="max-width: 50%"><div><span class="lb"><span style="color: #ef4444">*</span> 獎池類型</span><div class="box" style="justify-content: space-between; padding: 0 12px">自動計算<span aria-hidden="true">⌄</span></div></div></div><span class="lb" style="margin: 4px 0 0">獎池分配列表</span><div style="display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 22px; gap: 8px; align-items: center"><div class="box" style="height: 30px; font-size: 13px; background: #fafafa"># 單場五敗制</div><div class="box" style="height: 30px; background: #fafafa"><br></div><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="#5b8def"><circle cx="7" cy="5" r="1.6"/><circle cx="13" cy="5" r="1.6"/><circle cx="7" cy="10" r="1.6"/><circle cx="13" cy="10" r="1.6"/><circle cx="7" cy="15" r="1.6"/><circle cx="13" cy="15" r="1.6"/></svg></div><div style="display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 22px; gap: 8px; align-items: center"><div class="box" style="height: 30px; font-size: 13px; background: #fafafa"># 計分牌低於100BB</div><div class="box" style="height: 30px; background: #fafafa"><br></div><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="#5b8def"><circle cx="7" cy="5" r="1.6"/><circle cx="13" cy="5" r="1.6"/><circle cx="7" cy="10" r="1.6"/><circle cx="13" cy="10" r="1.6"/><circle cx="7" cy="15" r="1.6"/><circle cx="13" cy="15" r="1.6"/></svg></div><div style="display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 22px; gap: 8px; align-items: center"><div class="box" style="height: 30px; font-size: 13px; background: #fafafa"># 可重購【限一次一組】</div><div class="box" style="height: 30px; background: #fafafa"><br></div><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="#5b8def"><circle cx="7" cy="5" r="1.6"/><circle cx="13" cy="5" r="1.6"/><circle cx="7" cy="10" r="1.6"/><circle cx="13" cy="10" r="1.6"/><circle cx="7" cy="15" r="1.6"/><circle cx="13" cy="15" r="1.6"/></svg></div><div style="display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 22px; gap: 8px; align-items: center"><div class="box" style="height: 30px; font-size: 13px; background: #fafafa"># 持有手牌禁用電子產品</div><div class="box" style="height: 30px; background: #fafafa"><br></div><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="#5b8def"><circle cx="7" cy="5" r="1.6"/><circle cx="13" cy="5" r="1.6"/><circle cx="7" cy="10" r="1.6"/><circle cx="13" cy="10" r="1.6"/><circle cx="7" cy="15" r="1.6"/><circle cx="13" cy="15" r="1.6"/></svg></div><div style="display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 22px; gap: 8px; align-items: center"><div class="box" style="height: 30px; font-size: 13px; background: #fafafa"><br></div><div class="box" style="height: 30px; background: #fafafa"><br></div><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="#5b8def"><circle cx="7" cy="5" r="1.6"/><circle cx="13" cy="5" r="1.6"/><circle cx="7" cy="10" r="1.6"/><circle cx="13" cy="10" r="1.6"/><circle cx="7" cy="15" r="1.6"/><circle cx="13" cy="15" r="1.6"/></svg></div><div style="display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 22px; gap: 8px; align-items: center"><div class="box" style="height: 30px; font-size: 13px; background: #fafafa"># 務必遵守獨立打牌原則</div><div class="box" style="height: 30px; background: #fafafa"><br></div><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="#5b8def"><circle cx="7" cy="5" r="1.6"/><circle cx="13" cy="5" r="1.6"/><circle cx="7" cy="10" r="1.6"/><circle cx="13" cy="10" r="1.6"/><circle cx="7" cy="15" r="1.6"/><circle cx="13" cy="15" r="1.6"/></svg></div><div style="display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 22px; gap: 8px; align-items: center"><div class="box" style="height: 30px; font-size: 13px; background: #fafafa"># 計分牌不具備現金價值</div><div class="box" style="height: 30px; background: #fafafa"><br></div><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="#5b8def"><circle cx="7" cy="5" r="1.6"/><circle cx="13" cy="5" r="1.6"/><circle cx="7" cy="10" r="1.6"/><circle cx="13" cy="10" r="1.6"/><circle cx="7" cy="15" r="1.6"/><circle cx="13" cy="15" r="1.6"/></svg></div><div style="display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 22px; gap: 8px; align-items: center"><div class="box" style="height: 30px; font-size: 13px; background: #fafafa"># 截止買入：Lv3開始前</div><div class="box" style="height: 30px; background: #fafafa"><br></div><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="#5b8def"><circle cx="7" cy="5" r="1.6"/><circle cx="13" cy="5" r="1.6"/><circle cx="7" cy="10" r="1.6"/><circle cx="13" cy="10" r="1.6"/><circle cx="7" cy="15" r="1.6"/><circle cx="13" cy="15" r="1.6"/></svg></div><div style="display: flex; gap: 10px; margin-top: 6px"><button style="height: 36px; padding: 0 26px; border: 0; border-radius: 99px; background: #9b6be8; color: #fff; font: inherit; font-size: 14px">添加</button><button style="height: 36px; padding: 0 18px; border: 0; border-radius: 99px; background: #9b6be8; color: #fff; font: inherit; font-size: 14px">預覽示意圖</button></div><p style="margin: 0; font-size: 12px; color: #dc2626">1.左側文本框輸入內容，內容在預覽區左對齊顯示；右側文本框輸入內容，內容在預覽區右對齊顯示。2.當僅在左側文本框輸入內容，內容鋪滿寬度顯示。</p></div></section></div></div>
+<div style="display: flex; justify-content: flex-end; gap: 10px; padding: 0 6px"><button style="height: 40px; padding: 0 26px; border: 0; border-radius: 99px; background: #5b8def; color: #fff; font: inherit; font-size: 15px">保存</button></div>
+</main>
+</sc-if>
+<sc-if value="{{isDash}}" hint-placeholder-val="{{ false }}">
+<main style="flex: 999 1 560px; min-width: 0; padding: 16px 20px 40px; display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 14px; color: #1f2937">Dashboard</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+<div style="background: #fff; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #4b5563">已購買套餐<b style="display: block; font-size: 18px; color: #1f2937">旗艦版</b></div>
+<div style="background: #fff; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #4b5563">錦標賽數量（目前／上限）<b style="display: block; font-size: 18px; color: #1f2937">9580／無上限</b></div>
+<div style="background: #fff; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #4b5563">盲注結構數量（目前／上限）<b style="display: block; font-size: 18px; color: #1f2937">39／無上限</b></div>
+<div style="background: #fff; border-radius: 8px; padding: 12px 14px; font-size: 13px; color: #4b5563">會員數量（目前／上限）<b style="display: block; font-size: 18px; color: #1f2937">5136／無上限</b></div>
+</div>
+<section style="background: #141b33; color: #fff; border-radius: 12px; padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between">
+<div><b style="font-size: 17px; display: block">全場控制</b><span style="font-size: 13px; color: #aab4d4">{{allState}}</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<button onClick="{{pauseAll}}" style="height: 52px; padding: 0 30px; border: 0; border-radius: 12px; background: #e5484d; color: #fff; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer">全場暫停</button>
+<button onClick="{{startAll}}" style="height: 52px; padding: 0 30px; border: 0; border-radius: 12px; background: #2fa66a; color: #fff; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer">全場開始</button>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline">
+<h2 style="margin: 0; font-size: 18px">場內電視即時畫面</h2>
+<span style="font-size: 13px; color: #4b5563">點一台電視即可遠端操控該場賽事</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px">
+<sc-for list="{{tvs}}" as="v" hint-placeholder-count="12">
+<button onClick="{{v.pick}}" class="tv" style="font: inherit; text-align: left; cursor: pointer; {{v.frame}}">
+<span style="display: flex; justify-content: space-between; color: #aab4d4"><span>第{{v.n}}桌 電視</span><span>{{v.status}}</span></span>
+<sc-if value="{{v.idle}}" hint-placeholder-val="{{ false }}"><span style="text-align: center; display: block"><b style="font-size: 18px; letter-spacing: 1px; display: block">UT POKER</b><span style="color: #8b93ad">閒置中 · 輪播場館資訊</span></span></sc-if>
+<sc-if value="{{v.clock}}" hint-placeholder-val="{{ true }}"><span style="text-align: center; display: block"><span style="display: block; color: #c9d1ec">{{v.name}}</span><b style="display: block; font-size: 24px; color: {{v.timeColor}}">{{v.time}}</b><span>LEVEL {{v.lv}} · {{v.blinds}}</span></span></sc-if>
+<sc-if value="{{v.prize}}" hint-placeholder-val="{{ false }}"><span style="text-align: center; display: block"><span style="display: block; color: #c9d1ec">{{v.name}}</span><span style="display: block">獎金表</span></span></sc-if>
+<span style="color: #8b93ad">{{v.foot}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{ true }}">
+<section style="background: #fff; border-radius: 12px; padding: 16px 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 17px">遠端操控：{{selName}}（{{selTables}}）</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<button onClick="{{prevLv}}" style="height: 44px; padding: 0 18px; border: 1px solid #d1d5db; border-radius: 99px; background: #fff; font: inherit; font-size: 15px">上一級</button>
+<button onClick="{{togglePlay}}" style="height: 44px; padding: 0 24px; border: 0; border-radius: 99px; background: #5b8def; color: #fff; font: inherit; font-size: 15px; font-weight: 700">{{playLabel}}</button>
+<button onClick="{{nextLv}}" style="height: 44px; padding: 0 18px; border: 1px solid #d1d5db; border-radius: 99px; background: #fff; font: inherit; font-size: 15px">下一級</button>
+<span style="width: 1px; height: 30px; background: #e5e7eb"></span>
+<sc-for list="{{views}}" as="w" hint-placeholder-count="2"><button onClick="{{w.pick}}" style="{{w.style}}">{{w.label}}</button></sc-for>
+</div>
+</section>
+</sc-if>
+<section style="background: #fff; border-radius: 12px; padding: 14px 20px; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 16px">電視動作紀錄</h2>
+<sc-for list="{{log}}" as="l" hint-placeholder-count="3"><div style="font-size: 14px; color: #374151">{{l}}</div></sc-for>
+</section>
+<p style="margin: 0; font-size: 12px; color: #6b7280">示意資料：桌數、賽事與時鐘為範例。</p>
+</main>
+</sc-if>
+</div>
+</script>
+<script type="text/x-dc" id="dc-logic" data-props='{"$preview":{"width":1280,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={allPaused:false,screen:'tour',drop:false,bind:{1:'A',2:'B',5:'C'},sel:'A',run:{A:{play:true,lv:3,sec:1495,view:'clock'},B:{play:true,lv:4,sec:1100,view:'clock'},C:{play:true,lv:4,sec:640,view:'clock'}},log:['23:07　第1桌電視 → 顯示 3400限時錦標賽#']};}
+  componentDidMount(){this.timer=setInterval(()=>{const r={};for(const [k,v] of Object.entries(this.state.run))r[k]=v.play?{...v,sec:Math.max(0,v.sec-1)}:v;this.setState({run:r});},1000);}
+  componentWillUnmount(){clearInterval(this.timer);}
+  renderVals(){
+    const s=this.state, ME='A', on='background:rgba(255,255,255,0.22)';
+    const T={A:{name:'3400限時錦標賽#',bl:['100/200','200/300','200/400','300/600','400/800']},B:{name:'1200限時錦標賽#',bl:['50/100','100/150','100/200','100/200','150/300']},C:{name:'6600限時錦標賽#3',bl:['200/400','300/600','300/600','400/800','500/1000']}};
+    const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+    const add=(m)=>[...m,...s.log].slice(0,6);
+    const mmss=(x)=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
+    const opts=[];for(let n=1;n<=12;n++){const o=s.bind[n];opts.push({n:n,sub:o===ME?'已選':o?'使用中：'+T[o].name:'',
+      style:'width:100%;display:flex;justify-content:space-between;align-items:center;min-height:40px;padding:0 12px;border:0;border-radius:6px;font:inherit;font-size:14px;cursor:pointer;background:'+(o===ME?'#e8f0ff':'#fff')+';color:'+(o===ME?'#3b6fd8':'#1f2937'),
+      toggle:()=>{const b={...this.state.bind};const cur=b[n];let msg;
+        if(cur===ME){delete b[n];msg=now()+'　設置移除第'+n+'桌 → 第'+n+'桌電視轉為閒置';}
+        else{b[n]=ME;msg=now()+'　設置選擇第'+n+'桌 → 第'+n+'桌電視顯示 '+T.A.name+(cur?'（原本顯示 '+T[cur].name+'）':'');}
+        this.setState({bind:b,log:add([msg])});}});}
+    const chips=Object.keys(s.bind).filter(n=>s.bind[n]===ME);
+    const tvs=[];for(let n=1;n<=12;n++){const o=s.bind[n];const t=o?T[o]:null;const r=o?s.run[o]:null;
+      tvs.push({n:n,idle:!o,clock:!!o&&r.view==='clock',prize:!!o&&r.view==='prize',name:t?t.name:'',
+        time:r?mmss(r.sec):'',timeColor:r&&!r.play?'#ffd84a':'#fff',lv:r?r.lv:'',blinds:t?t.bl[r.lv-1]:'',
+        status:!o?'閒置':r.play?'● 連線':(s.allPaused?'● 全場暫停':'● 已暫停'),foot:!o?'等待綁定':'由 '+t.name+' 控制',
+        frame:o&&o===s.sel?'border-color:#5b8def':o?'border-color:#3a4260':'background:#3d4354;border-color:#4b5263',
+        pick:()=>{if(o)this.setState({sel:o});}});}
+    const sel=s.sel, sr=s.run[sel], selT=Object.keys(s.bind).filter(n=>s.bind[n]===sel);
+    const upd=(patch,msg)=>{const r={...this.state.run};r[sel]={...r[sel],...patch};this.setState({run:r,log:add([msg])});};
+    const views=[['clock','時鐘'],['prize','獎金表']].map(([k,l])=>({label:l,pick:()=>upd({view:k},now()+'　'+T[sel].name+' 電視切換為「'+l+'」'),style:'height:40px;padding:0 16px;border-radius:99px;font:inherit;font-size:14px;cursor:pointer;'+(sr.view===k?'background:#141b33;color:#fff;border:0':'background:#fff;border:1px solid #d1d5db')}));
+    const live=Object.values(s.bind).filter((v,i,a)=>a.indexOf(v)===i);
+    const setAll=(play,msg)=>{const r={...this.state.run};for(const k of live)r[k]={...r[k],play:play};this.setState({run:r,allPaused:!play,log:add([msg])});};
+    const nPaused=live.filter(k=>!s.run[k].play).length;
+    return {
+      allState:'場上 '+live.length+' 場賽事、'+Object.keys(s.bind).length+' 台電視；'+(s.allPaused?'全場暫停中':nPaused?nPaused+' 場暫停中':'全部進行中'),
+      pauseAll:()=>setAll(false,now()+'　全場暫停（'+live.length+' 場賽事、'+Object.keys(s.bind).length+' 台電視）'),
+      startAll:()=>setAll(true,now()+'　全場開始（'+live.length+' 場賽事同時恢復計時）'),
+      isTour:s.screen==='tour', isDash:s.screen==='dash',
+      goTour:()=>this.setState({screen:'tour'}), goDash:()=>this.setState({screen:'dash',drop:false}),
+      navTour:s.screen==='tour'?on:'', navDash:s.screen==='dash'?on:'',
+      dropOpen:s.drop, toggleDrop:()=>this.setState({drop:!s.drop}), opts:opts, chips:chips,
+      tvs:tvs, log:s.log, views:views,
+      hasSel:selT.length>0, selName:T[sel].name, selTables:selT.map(n=>'第'+n+'桌').join('、'),
+      playLabel:sr.play?'暫停':'開始',
+      togglePlay:()=>{this.setState({allPaused:false});upd({play:!sr.play},now()+'　'+T[sel].name+' 時鐘'+(sr.play?'暫停':'開始'));},
+      nextLv:()=>upd({lv:Math.min(5,sr.lv+1),sec:1800},now()+'　'+T[sel].name+' 跳到 LEVEL '+Math.min(5,sr.lv+1)),
+      prevLv:()=>upd({lv:Math.max(1,sr.lv-1),sec:1800},now()+'　'+T[sel].name+' 回到 LEVEL '+Math.max(1,sr.lv-1))
+    };
+  }
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script><script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script><script src="dc.js"></script>
+<script>mountDC('dc-tpl','dc-logic',document.getElementById('root'));</script>
+</body>
+</html>

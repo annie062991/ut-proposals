@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提案一 獎池提撥設定｜UT 後台功能提案 畫面</title>
+<meta name="description" content="獎金比例只在「錦標賽管理 › 獎池提撥」設定一次，每場錦標賽的「獎池提撥」分頁自動帶入並算出金額，現場不再手算。">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Noto Sans TC',system-ui,sans-serif;color:#1f2937;background:#eef0f3}
+a{color:#3b6fd8}a:hover{color:#2a54ad}
+.side p{margin:0;padding:10px 20px;font-size:14px;color:#fff}
+.num{width:100%;box-sizing:border-box;height:40px;border:1px solid #d1d5db;border-radius:8px;padding:0 12px;font:inherit;font-size:16px;text-align:center;background:#fff}
+.num:focus{outline:2px solid #5b8def;outline-offset:1px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th,.t td{padding:10px 12px;border-bottom:1px solid #eef0f3;text-align:center}
+.t thead th{background:#f7f8fa;font-weight:700;color:#4b5563}
+.t tbody tr:last-child td{border-bottom:0}
+.side button{display:block;width:100%;text-align:left;border:0;background:none;color:#fff;font:inherit;font-size:14px;padding:10px 20px 10px 32px;cursor:pointer;min-height:40px}
+.m{border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px}
+.m th,.m td{padding:4px 5px;text-align:center;border-bottom:1px solid #f0f1f4;white-space:nowrap}
+.m thead th{background:#f7f8fa;position:sticky;top:0;z-index:1}
+.m tbody th{background:#fafbfc;text-align:left;padding-left:10px}
+.cell{width:62px;height:32px;border:1px solid #d1d5db;border-radius:6px;text-align:center;font:inherit;font-size:13px;background:#fff}
+</style>
+<style>
+.utbar{background:#141b33;color:#fff;font-family:'Noto Sans TC',system-ui,sans-serif;padding:10px max(2vw,14px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;position:relative;z-index:50}
+.utbar a{color:#fff;text-decoration:none}
+.utbar .home{font-size:14px;padding:8px 12px;border:1px solid #3a4260;border-radius:99px;white-space:nowrap}
+.utbar .home:hover{background:#232c4d}
+.utbar .ttl{font-weight:700;font-size:16px;flex:1 1 240px;min-width:0}
+.utbar .ttl small{display:block;font-weight:400;font-size:13px;color:#aab4d4}
+.utbar .sw{display:flex;gap:6px;flex-wrap:wrap}
+.utbar .sw a{font-size:14px;padding:8px 14px;border-radius:99px;background:#232c4d}
+.utbar .sw a[aria-current=page]{background:#5b8def;font-weight:700}
+.utbar details{flex:1 1 100%;font-size:14px;color:#d8def2}
+.utbar summary{cursor:pointer;color:#ffd84a;font-weight:700;width:max-content}
+.utbar details p{margin:6px 0 2px;max-width:880px;line-height:1.6}
+.utbar a:focus-visible,.utbar summary:focus-visible{outline:2px solid #ffd84a;outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="utbar">
+<a class="home" href="index.html">← 全部提案</a>
+<div class="ttl">提案一：獎池提撥自動計算<small>獎池提撥：先在設定頁填好，自動帶入每場錦標賽</small></div>
+
+<details><summary>怎麼操作</summary><p>左側選單點「獎池提撥」進入設定頁，第二個按鈕是「一般錦標賽獎勵模型」（錢圈 1–100 人自由調整 %）。改完按保存，再點「錦標賽」就會看到本場分頁自動帶入新數字。</p></details>
+</header>
+<div id="root"></div>
+<script type="text/x-dc-template" id="dc-tpl">
+
+<div style="min-height: 1240px; display: flex; flex-wrap: wrap">
+<nav class="side" style="flex: 1 1 200px; max-width: 220px; background: linear-gradient(180deg,#3a5fc4,#4b7fe6); padding: 12px 0">
+<p style="font-size: 20px; font-weight: 700; padding-bottom: 18px">TexasVIP.io</p>
+<p>工作臺</p>
+<p style="font-weight: 700">錦標賽管理</p>
+<p style="padding-left: 32px">錦標賽模板</p>
+<button onClick="{{goTour}}" style="{{navTour}}">錦標賽</button>
+<p style="padding-left: 32px">盲注結構</p>
+<p style="padding-left: 32px">獎項發放</p>
+<button onClick="{{goGlobal}}" style="{{navGlobal}}">獎池提撥</button>
+<p>會員管理</p>
+<p>優惠券管理</p>
+<p>活動折抵管理</p>
+<p>俱樂部收支</p>
+<p>發票管理</p>
+<p>報表</p>
+</nav>
+<sc-if value="{{isTour}}" hint-placeholder-val="{{ true }}">
+<main style="flex: 999 1 560px; min-width: 0; padding: 20px 28px 40px; display: flex; flex-direction: column; gap: 18px">
+<div style="font-size: 14px; color: #4b5563">錦標賽管理 / 錦標賽</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+<h1 style="margin: 0; font-size: 26px; line-height: 1.2">晚間主賽（11280）</h1>
+<span style="font-size: 13px; color: #6b7280">錦標賽類型：一般　報名費 1,000　額外獎項提撥 300</span>
+</div>
+<div role="tablist" style="display: flex; flex-wrap: wrap; gap: 4px; background: #fff; padding: 6px; border-radius: 10px; align-self: flex-start; box-shadow: 0 1px 3px rgba(0,0,0,0.08)">
+<button style="border: 0; background: none; padding: 8px 16px; font: inherit; font-size: 14px; border-radius: 8px">選手</button>
+<button style="border: 0; background: none; padding: 8px 16px; font: inherit; font-size: 14px; border-radius: 8px">盲注</button>
+<button style="border: 0; background: none; padding: 8px 16px; font: inherit; font-size: 14px; border-radius: 8px">時鐘</button>
+<button style="border: 0; background: none; padding: 8px 16px; font: inherit; font-size: 14px; border-radius: 8px">設置</button>
+<button aria-selected="true" style="border: 0; background: #5b8def; color: #fff; padding: 8px 16px; font: inherit; font-size: 14px; font-weight: 700; border-radius: 8px; display: flex; gap: 6px; align-items: center">獎池提撥<span style="background: #ffd84a; color: #4a3b00; font-size: 11px; padding: 1px 6px; border-radius: 99px">新</span></button>
+</div>
+
+<section style="background: #fff; border-radius: 12px; padding: 22px 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 18px">本場獎池計算方式</h2>
+<p style="margin: 0; font-size: 14px; color: #4b5563">預設跟著「錦標賽類型」走：一般 → 一般錦標賽計算；限時 → 限時錦標賽計算。可在這裡為本場單獨改掉。</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px">
+<button onClick="{{pickGeneral}}" style="{{genStyle}}">
+<span style="font-size: 16px; font-weight: 700; display: block">一般錦標賽計算</span>
+<span style="font-size: 14px; color: #4b5563; display: block; margin-top: 4px">截止買入後，依「獎池提撥」頁的獎勵模型把全部獎池自動分配給錢圈名次，寫入「獎池分配列表」</span>
+</button>
+<button onClick="{{pickLimited}}" style="{{limStyle}}">
+<span style="font-size: 16px; font-weight: 700; display: block">限時錦標賽計算</span>
+<span style="font-size: 14px; color: #4b5563; display: block; margin-top: 4px">提撥總獎池固定比例給前幾名，其餘依計分牌（ICM／手動）發放</span>
+</button>
+</div>
+</section>
+
+<sc-if value="{{isLimited}}" hint-placeholder-val="{{ false }}">
+<section style="background: #fff; border-radius: 12px; padding: 22px 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center">
+<h2 style="margin: 0; font-size: 18px">本場提撥比例</h2>
+<label style="display: flex; gap: 8px; align-items: center; font-size: 14px"><input type="checkbox" checked="{{useDefault}}" onChange="{{toggleDefault}}" style="width: 18px; height: 18px">沿用「獎池提撥」頁設定（{{defTxt}}）</label>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; width: 220px">總獎池提撥（%）<input class="num" type="number" value="{{pct}}" onChange="{{setPct}}" disabled="{{useDefault}}"></label>
+<div style="font-size: 14px; color: #4b5563; padding-bottom: 10px">本場試算總獎池 <b style="color: #1f2937">{{poolTxt}}</b> × {{pct}}% ＝ 提撥 <b style="color: #1f2937">{{potTxt}}</b></div>
+</div>
+<table class="t">
+<thead><tr><th scope="col" style="width: 15%">名次</th><th scope="col" style="width: 45%">提撥百分比（%）</th><th scope="col" style="width: 40%">本場預估金額</th></tr></thead>
+<tbody>
+<sc-for list="{{ranks}}" as="r" hint-placeholder-count="3">
+<tr><th scope="row">{{r.n}}</th><td><input class="num" type="number" value="{{r.p}}" onChange="{{r.set}}" disabled="{{useDefault}}" aria-label="第 {{r.n}} 名百分比"></td><td style="font-weight: 700">{{r.amt}}</td></tr>
+</sc-for>
+</tbody>
+<tfoot><tr><th scope="row">合計</th><td style="{{sumStyle}}">{{sumTxt}}</td><td style="font-weight: 700">{{potTxt}}</td></tr></tfoot>
+</table>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button onClick="{{addRank}}" disabled="{{useDefault}}" style="height: 44px; padding: 0 22px; border: 0; border-radius: 99px; background: #9b6be8; color: #fff; font: inherit; font-size: 15px">添加名次</button>
+<button onClick="{{delRank}}" disabled="{{useDefault}}" style="height: 44px; padding: 0 22px; border: 1px solid #d1d5db; border-radius: 99px; background: #fff; font: inherit; font-size: 15px">刪除最後一名</button>
+</div>
+<p style="margin: 0; font-size: 13px; color: #6b7280">剩餘 {{restTxt}} 照舊由「時鐘 › 計分牌」依 ICM 或手動計算發放。</p>
+</section>
+</sc-if>
+
+<sc-if value="{{isGeneral}}" hint-placeholder-val="{{ true }}">
+<section style="background: #fff; border-radius: 12px; padding: 22px 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 18px">一般錦標賽計算設定</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700">ITM 比例（%）<span style="height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid #d1d5db; border-radius: 8px; font-weight: 400; background: #f7f8fa">{{itmPct}}（帶入自獎池提撥頁）</span></div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700">試算參賽人次<input class="num" type="number" value="{{entries}}" onChange="{{setEntries}}"></label>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700">獎金取整<span style="height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid #d1d5db; border-radius: 8px; font-weight: 400">百位（四捨五入）</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700">尾差歸屬<span style="height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid #d1d5db; border-radius: 8px; font-weight: 400">第 1 名</span></div>
+</div>
+<div style="font-size: 15px; background: #f2f6ff; border-radius: 10px; padding: 12px 16px">{{genSummary}}</div>
+<sc-if value="{{hasRows}}" hint-placeholder-val="{{ true }}">
+<table class="t">
+<thead><tr><th scope="col" style="width: 20%">名次</th><th scope="col" style="width: 40%">模型百分比</th><th scope="col" style="width: 40%">獎金</th></tr></thead>
+<tbody>
+<sc-for list="{{genRows}}" as="g" hint-placeholder-count="7">
+<tr><th scope="row">{{g.n}}</th><td>{{g.p}}</td><td style="font-weight: 700">{{g.amt}}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</sc-if>
+<p style="margin: 0; font-size: 13px; color: #6b7280">百分比與 ITM 比例都自動帶入自「錦標賽管理 › 獎池提撥 › 一般錦標賽獎勵模型」；正式金額在截止買入時以實際人次算出。<button onClick="{{goGlobalModel}}" style="border: 0; background: none; color: #3b6fd8; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; padding: 0 4px">前往修改</button></p>
+</section>
+</sc-if>
+
+<div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap">
+<button style="height: 44px; padding: 0 24px; border: 1px solid #d1d5db; border-radius: 99px; background: #fff; font: inherit; font-size: 15px">返回</button>
+<button style="height: 44px; padding: 0 28px; border: 0; border-radius: 99px; background: #5b8def; color: #fff; font: inherit; font-size: 15px; font-weight: 700">保存本場設定</button>
+</div>
+<p style="margin: 0; font-size: 12px; color: #6b7280">示意資料：場次、人次與金額為試算範例。</p>
+</main>
+</sc-if>
+<sc-if value="{{isGlobal}}" hint-placeholder-val="{{ false }}">
+<main style="flex: 999 1 560px; min-width: 0; padding: 20px 28px 40px; display: flex; flex-direction: column; gap: 18px">
+<div style="font-size: 14px; color: #4b5563">錦標賽管理 / 獎池提撥</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button onClick="{{v1}}" style="{{v1Style}}">限時錦標賽提撥</button>
+<button onClick="{{v2}}" style="{{v2Style}}">一般錦標賽獎勵模型</button>
+</div>
+<sc-if value="{{flash}}" hint-placeholder-val="{{ false }}"><div style="background: #e8f7ee; border: 1px solid #9ad8b1; color: #14532d; border-radius: 10px; padding: 12px 16px; font-size: 15px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center">已保存。錦標賽的「獎池提撥」分頁會自動帶入這組數字。<button onClick="{{goTour}}" style="border: 0; background: none; color: #15803d; font: inherit; font-size: 15px; font-weight: 700; text-decoration: underline; cursor: pointer">查看晚間主賽（11280）</button></div></sc-if>
+<sc-if value="{{isV1}}" hint-placeholder-val="{{ true }}">
+<section style="background: #fff; border-radius: 12px; padding: 22px 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; flex-direction: column; gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; width: 260px"><span><span style="color: #ef4444">*</span> 總獎池提撥（%）</span><input class="num" type="number" value="{{gPct}}" onChange="{{setGPct}}"></label>
+<table class="t" style="max-width: 640px">
+<thead><tr><th scope="col" style="width: 20%">名次</th><th scope="col" style="width: 60%">提撥百分比（%）</th><th scope="col" style="width: 20%">操作</th></tr></thead>
+<tbody>
+<sc-for list="{{gRanks}}" as="r" hint-placeholder-count="3">
+<tr><th scope="row">{{r.n}}</th><td><input class="num" type="number" value="{{r.p}}" onChange="{{r.set}}" aria-label="第 {{r.n}} 名提撥百分比"></td><td><button onClick="{{r.del}}" style="height: 36px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font: inherit; font-size: 13px">刪除</button></td></tr>
+</sc-for>
+</tbody>
+<tfoot><tr><th scope="row">合計</th><td style="{{gSumStyle}}">{{gSumTxt}}</td><td><br></td></tr></tfoot>
+</table>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<button onClick="{{gAdd}}" style="height: 44px; padding: 0 26px; border: 0; border-radius: 99px; background: #9b6be8; color: #fff; font: inherit; font-size: 15px">添加</button>
+<button onClick="{{save}}" style="height: 44px; padding: 0 26px; border: 0; border-radius: 99px; background: #5b8def; color: #fff; font: inherit; font-size: 15px; font-weight: 700">保存</button>
+</div>
+<p style="margin: 0; font-size: 14px; color: #dc2626">{{gExample}}</p>
+</section>
+</sc-if>
+<sc-if value="{{isV2}}" hint-placeholder-val="{{ false }}">
+<section style="background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; flex-direction: column">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 18px 22px; border-bottom: 1px solid #eef0f3">
+<h2 style="margin: 0; font-size: 18px">一般錦標賽獎勵模型</h2>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button style="height: 40px; padding: 0 16px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font: inherit; font-size: 14px">匯入 Excel</button>
+<button style="height: 40px; padding: 0 16px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font: inherit; font-size: 14px">匯出 Excel</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap">
+<div style="flex: 1 1 250px; max-width: 300px; padding: 18px 22px; border-right: 1px solid #eef0f3; display: flex; flex-direction: column; gap: 14px; font-size: 14px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700">模型名稱<input class="num" style="text-align: left" value="UT 標準表 2026"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700">描述<textarea class="num" style="height: 64px; text-align: left; padding: 8px 12px">晚間主賽、週末賽使用</textarea></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700">最大錢圈人數<input class="num" type="number" min="1" max="100" value="{{maxN}}" onChange="{{setMaxN}}"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700">錢圈比例 ITM（%）<input class="num" type="number" value="{{itmPct}}" onChange="{{setItm}}"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700">取整方式<select class="num"><option>四捨五入</option><option>無條件捨去</option><option>無條件進位</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 700">獎金取整單位<select class="num"><option>100</option><option>10</option><option>1</option><option>1000</option></select></label>
+</div>
+<div style="flex: 999 1 480px; min-width: 0; padding: 18px 22px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px">
+<span style="color: #4b5563">快速填入（全部欄位）：</span>
+<button onClick="{{fillStd}}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 99px; background: #e8f0ff; color: #2a54ad; font: inherit; font-size: 14px">標準遞減</button>
+<button onClick="{{fillEven}}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 99px; background: #e8f0ff; color: #2a54ad; font: inherit; font-size: 14px">平均分配</button>
+<button onClick="{{fillTop}}" style="height: 36px; padding: 0 14px; border: 0; border-radius: 99px; background: #e8f0ff; color: #2a54ad; font: inherit; font-size: 14px">前重分配</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between">
+<div style="display: flex; gap: 8px; align-items: center">
+<button onClick="{{prev}}" aria-label="上一組" style="width: 40px; height: 40px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font: inherit; font-size: 16px">‹</button>
+<b style="font-size: 15px">錢圈 {{from}}–{{to}} 人</b>
+<button onClick="{{next}}" aria-label="下一組" style="width: 40px; height: 40px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; font: inherit; font-size: 16px">›</button>
+<span style="font-size: 13px; color: #6b7280">共 {{maxN}} 欄</span>
+</div>
+<label style="display: flex; gap: 8px; align-items: center; font-size: 14px">跳到錢圈<input class="num" type="number" min="1" max="100" style="width: 80px; height: 36px" onChange="{{jump}}">人</label>
+</div>
+<div style="font-size: 14px; background: #f2f6ff; border-radius: 10px; padding: 10px 14px">{{gSummary}}</div>
+<div style="overflow: auto; max-height: 560px; border: 1px solid #eef0f3; border-radius: 10px">
+<table class="m">
+<thead><tr>
+<th scope="col" style="width: 8%">名次＼錢圈</th>
+<sc-for list="{{vis}}" as="c" hint-placeholder-count="10"><th scope="col">{{c.n}} 人<sc-if value="{{c.cur}}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: 11px; color: #fff; background: #5b8def; border-radius: 99px; margin-top: 2px">本場</span></sc-if></th></sc-for>
+</tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+<tr><th scope="row">{{r.label}}</th>
+<sc-for list="{{r.cells}}" as="x" hint-placeholder-count="10"><td style="{{x.bg}}"><sc-if value="{{x.show}}" hint-placeholder-val="{{ true }}"><input class="cell" type="number" step="0.01" value="{{x.v}}" onChange="{{x.set}}" aria-label="{{x.aria}}"></sc-if><sc-if value="{{x.hide}}" hint-placeholder-val="{{ false }}"><span style="color: #c0c4cc">—</span></sc-if></td></sc-for>
+</tr>
+</sc-for>
+</tbody>
+<tfoot><tr><th scope="row">合計</th>
+<sc-for list="{{tot}}" as="s" hint-placeholder-count="10"><td style="{{s.st}}">{{s.txt}}</td></sc-for>
+</tr></tfoot>
+</table>
+</div>
+<p style="margin: 0; font-size: 13px; color: #6b7280">每一欄代表「錢圈有幾人時」的分配，合計要剛好 100% 才能儲存（綠色＝正確，紅色＝需調整）。</p>
+</div>
+</div>
+<div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; padding: 14px 22px; border-top: 1px solid #eef0f3">
+<button onClick="{{save}}" style="height: 44px; padding: 0 28px; border: 0; border-radius: 99px; background: #5b8def; color: #fff; font: inherit; font-size: 15px; font-weight: 700">保存</button>
+</div>
+</section>
+</sc-if>
+<p style="margin: 0; font-size: 12px; color: #6b7280">示意資料：錢圈 4–50 人的預設 % 取自「錦標賽獎池計算」試算表（四捨五入版本公式），1–3 人與 51–100 人為示意值。</p>
+</main>
+</sc-if>
+</div>
+</script>
+<script type="text/x-dc" id="dc-logic" data-props='{"$preview":{"width":1280,"height":1240}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.T={"4":[5000,3000,1500,500],"5":[4000,2500,1700,1100,700],"6":[3500,2500,1700,1100,700,500],"7":[3400,2300,1600,1100,700,500,400],"8":[3000,2040,1540,1140,840,620,460,360],"9":[2800,1980,1520,1140,840,620,460,360,280],"10":[2755,1950,1480,1100,810,600,450,350,275,230],"11":[2700,1950,1410,1050,780,580,450,350,270,240,220],"12":[2700,1860,1380,1010,760,570,430,340,270,240,220,220],"13":[2650,1725,1330,1010,760,570,430,340,265,240,240,220,220],"14":[2600,1680,1310,1000,750,560,420,330,260,230,230,210,210,210],"15":[2600,1670,1250,950,730,550,410,320,260,230,230,210,210,190,190],"16":[2555,1660,1230,930,710,550,420,310,255,220,220,200,200,180,180,180],"17":[2500,1640,1220,920,700,530,400,300,250,220,220,200,200,180,180,170,170],"18":[2500,1600,1200,920,700,530,400,300,250,220,220,190,190,160,160,160,150,150],"19":[2450,1565,1200,920,700,530,400,300,245,210,210,180,180,180,150,150,150,140,140],"20":[2400,1570,1170,900,700,540,400,300,240,200,200,170,170,170,150,150,150,140,140,140],"21":[2400,1550,1150,880,690,530,400,300,240,200,200,170,170,170,150,150,150,130,130,120,120],"22":[2355,1540,1120,870,670,520,400,300,235,200,200,170,170,170,150,150,150,130,130,130,120,120],"23":[2320,1550,1080,870,670,520,400,300,230,190,190,170,170,170,150,150,150,130,130,130,110,110,110],"24":[2300,1500,1060,850,670,520,400,300,230,190,190,170,170,170,150,150,150,130,130,130,110,110,110,110],"25":[2275,1470,1060,830,660,520,400,300,225,190,190,170,170,170,150,150,150,130,130,130,110,110,110,100,100],"26":[2255,1450,1040,830,650,500,390,300,225,190,190,170,170,170,150,150,150,130,130,130,110,110,110,100,100,100],"27":[2255,1450,1040,830,650,500,390,300,225,180,180,160,160,150,150,130,130,130,130,115,115,115,115,100,100,100,100],"28":[2255,1450,1050,830,650,500,380,290,225,180,180,150,150,150,130,130,130,130,115,115,115,115,100,100,100,100,90,90],"29":[2225,1440,1030,820,650,500,370,280,225,180,180,150,150,150,130,130,130,130,115,115,115,115,100,100,100,100,90,90,90],"30":[2240,1450,1030,800,620,480,370,280,220,180,180,150,150,150,130,130,130,130,110,110,110,110,95,95,95,95,90,90,90,90],"31":[2220,1430,1030,800,620,480,370,280,220,180,180,150,150,150,130,130,130,110,110,110,110,95,95,95,95,90,90,90,90,85,85],"32":[2210,1420,1030,800,620,480,370,280,220,180,180,150,150,150,130,130,130,110,110,110,95,95,95,95,85,85,85,85,80,80,80,80],"33":[2195,1420,1030,800,620,480,370,280,215,170,170,170,130,130,130,130,110,110,110,110,95,95,95,95,85,85,85,85,80,80,80,80,80],"34":[2195,1420,1030,800,620,480,370,280,215,170,170,170,130,130,130,130,100,100,100,100,90,90,90,90,85,85,85,85,85,75,75,75,75,75],"35":[2165,1385,1030,800,620,480,370,280,215,170,170,170,130,130,130,130,100,100,100,100,90,90,90,90,90,80,80,80,80,80,75,75,75,75,75],"36":[2155,1390,1030,800,620,480,370,280,215,160,160,160,130,130,130,130,100,100,100,100,90,90,90,90,80,80,80,80,75,75,75,75,70,70,70,70],"37":[2155,1380,1030,800,620,480,370,280,215,160,160,160,130,130,130,130,100,100,100,100,80,80,80,80,80,75,75,75,75,75,75,70,70,70,70,70,70],"38":[2160,1390,1030,800,620,480,370,280,215,160,160,160,120,120,120,120,100,100,100,100,80,80,80,80,75,75,75,75,70,70,70,70,70,65,65,65,65,65],"39":[2140,1390,1030,800,620,480,370,280,210,160,160,160,120,120,120,120,90,90,90,90,80,80,80,80,75,75,75,75,70,70,70,70,70,65,65,65,65,65,65],"40":[2130,1385,1030,800,620,480,370,280,210,160,160,160,120,120,120,120,90,90,90,90,80,80,80,80,80,70,70,70,70,70,65,65,65,65,65,60,60,60,60,60],"41":[2105,1385,1030,800,620,480,370,280,210,160,160,160,120,120,120,120,90,90,90,90,75,75,75,75,70,70,70,70,70,65,65,65,65,65,65,60,60,60,60,60,60],"42":[2065,1385,1030,800,620,480,370,280,205,155,155,155,120,120,120,120,90,90,90,90,75,75,75,75,70,70,70,70,70,65,65,65,65,65,65,60,60,60,60,60,60,60],"43":[2035,1385,1030,800,620,480,370,280,200,155,155,155,120,120,120,120,90,90,90,90,75,75,75,75,70,70,70,70,70,65,65,65,65,65,60,60,60,60,60,55,55,55,55],"44":[2025,1385,1030,800,620,480,370,280,200,150,150,150,120,120,120,120,90,90,90,90,90,70,70,70,70,70,65,65,65,65,65,65,60,60,60,60,60,60,55,55,55,55,55,55],"45":[2025,1380,1030,800,620,480,370,280,200,150,150,150,120,120,120,120,90,90,90,90,70,70,70,70,65,65,65,65,65,60,60,60,60,60,60,60,60,55,55,55,55,55,55,55,55],"46":[2005,1360,1030,810,640,500,380,280,200,150,150,150,115,115,115,115,90,90,90,90,70,70,70,70,65,65,65,65,60,60,60,60,60,55,55,55,55,55,55,55,50,50,50,50,50,50],"47":[2005,1360,1030,810,640,500,380,280,200,140,140,140,110,110,110,110,90,90,90,90,70,70,70,70,65,65,65,65,60,60,60,60,60,55,55,55,55,55,55,55,50,50,50,50,50,50,50],"48":[2005,1355,1030,810,640,500,380,280,200,140,140,140,110,110,110,110,80,80,80,80,70,70,70,70,65,65,65,65,60,60,60,60,55,55,55,55,55,55,55,55,50,50,50,50,50,50,50,50],"49":[2005,1360,1030,810,640,500,380,280,200,130,130,130,100,100,100,100,80,80,80,80,70,70,70,70,65,65,65,65,60,60,60,60,60,60,55,55,55,55,55,55,55,50,50,50,50,50,50,50,50],"50":[2005,1355,1030,810,640,500,380,280,200,130,130,130,90,90,90,90,75,75,75,75,70,70,70,70,65,65,65,65,65,60,60,60,60,60,60,55,55,55,55,55,55,55,50,50,50,50,50,50,50,50]};this.state={screen:'tour',ver:'v1',flash:false,mode:'general',useDefault:true,pct:5,ranks:[50,30,20],entries:60,gPct:5,gRanks:[50,30,20],itmPct:12,page:0,maxN:100,cols:this.build('std')};}
+  decay(n,a){const w=[];for(let i=1;i<=n;i++)w.push(1/Math.pow(i,a));const s=w.reduce((x,y)=>x+y,0);const p=w.map(x=>Math.round(x/s*10000)/100);p[0]=Math.round((p[0]+100-p.reduce((x,y)=>x+y,0))*100)/100;return p;}
+  build(k){const c={};for(let n=1;n<=100;n++){
+    if(k==='even'){const b=Math.floor(10000/n)/100;const p=Array(n).fill(b);p[0]=Math.round((100-b*(n-1))*100)/100;c[n]=p;}
+    else if(k==='top'){c[n]=this.decay(n,1.35);}
+    else if(n===1)c[n]=[100];else if(n===2)c[n]=[70,30];else if(n===3)c[n]=[50,30,20];
+    else if(this.T[n])c[n]=this.T[n].map(x=>x/100);else c[n]=this.decay(n,0.95);}
+    return c;}
+  renderVals(){
+    const s=this.state, fee=1000, extra=300, pool=s.entries*fee-extra;
+    const f=(n)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+    const card=(on)=>'text-align:left;padding:16px 18px;border-radius:12px;font:inherit;cursor:pointer;min-height:44px;background:'+(on?'#f2f6ff':'#fff')+';border:2px solid '+(on?'#5b8def':'#e5e7eb');
+    const pill=(on)=>'height:44px;padding:0 22px;border-radius:99px;font:inherit;font-size:15px;cursor:pointer;'+(on?'background:#5b8def;color:#fff;border:0;font-weight:700':'background:#fff;color:#1f2937;border:1px solid #d1d5db');
+    const navOn='background:rgba(255,255,255,0.22)';
+    const sum=(a)=>Math.round(a.reduce((x,y)=>x+Number(y),0)*100)/100;
+    // tournament tab (limited) — defaults come from global page
+    const pct=s.useDefault?s.gPct:s.pct, rk=s.useDefault?s.gRanks:s.ranks;
+    const pot=pool*pct/100, rsum=sum(rk);
+    const ranks=rk.map((p,i)=>({n:i+1,p:p,amt:f(pot*p/100),set:(e)=>{const r=[...this.state.ranks];r[i]=Number(e.target.value);this.setState({ranks:r});}}));
+    // tournament tab (general) — uses global model
+    const maxN=Math.max(1,Math.min(100,s.maxN));
+    const itm=Math.round(s.entries*s.itmPct/100+1e-9), col=itm>=1&&itm<=maxN?s.cols[itm]:null;
+    let genRows=[],genSummary='';
+    if(!col){genSummary='參賽 '+s.entries+' 人次 → 錢圈 '+itm+' 人，超出獎勵模型範圍（1–'+maxN+' 人）。';}
+    else{const a=col.map(p=>Math.round(pool*p/100/100)*100);const d=a.reduce((x,y)=>x+y,0)-pool;a[0]-=d;
+      genRows=col.map((p,i)=>({n:i+1,p:p+'%',amt:f(a[i])}));
+      genSummary='參賽 '+s.entries+' 人次 × 1,000 − 額外提撥 300 ＝ 總獎池 '+f(pool)+'；錢圈 '+itm+' 人（'+s.itmPct+'%，用模型第 '+itm+' 欄）'+(d?'；取整尾差 '+(d>0?'+':'')+f(d)+' 由第 1 名吸收':'')+'。';}
+    // global page v1
+    const gs=sum(s.gRanks), ex=20000*s.gPct/100;
+    const gRanks=s.gRanks.map((p,i)=>({n:i+1,p:p,set:(e)=>{const r=[...this.state.gRanks];r[i]=Number(e.target.value);this.setState({gRanks:r,flash:false});},del:()=>this.setState({gRanks:this.state.gRanks.filter((_,j)=>j!==i),flash:false})}));
+    const gExample='舉例：總獎池 20,000，按 '+s.gPct+'% 總獎池提撥，'+s.gRanks.map((p,i)=>'第'+(i+1)+'名 '+p+'%').join('、')+'，即 '+s.gRanks.map((p,i)=>'第'+(i+1)+'名得 '+f(ex*p/100)).join('、');
+    // global page v2 matrix
+    const pages=Math.ceil(maxN/10), page=Math.min(s.page,pages-1);
+    const from=page*10+1, to=Math.min(from+9,maxN), visN=[];for(let k=from;k<=to;k++)visN.push(k);
+    const lab=(r)=>r===1?'1st':r===2?'2nd':r===3?'3rd':r+'th';
+    const rows=[];for(let r=1;r<=to;r++)rows.push({label:lab(r),cells:visN.map(k=>{const show=r<=k;return{show:show,hide:!show,v:show?s.cols[k][r-1]:'',aria:'錢圈 '+k+' 人 第 '+r+' 名 %',bg:k===itm?'background:#f2f6ff':'',set:(e)=>{const c={...this.state.cols};c[k]=[...c[k]];c[k][r-1]=Number(e.target.value);this.setState({cols:c,flash:false});}};})});
+    const tot=visN.map(k=>{const t=sum(s.cols[k]);return{txt:t+'%',st:'font-weight:700;color:'+(t===100?'#15803d':'#b91c1c')+(k===itm?';background:#f2f6ff':'')};});
+    const gSummary=col?('帶入試算：晚間主賽 參賽 '+s.entries+' 人次 → 錢圈 '+itm+' 人，使用第 '+itm+' 欄；第 1 名 '+col[0]+'%。'):'錢圈 '+itm+' 人超出模型範圍。';
+    return {
+      isTour:s.screen==='tour', isGlobal:s.screen==='global',
+      goTour:()=>this.setState({screen:'tour'}), goGlobal:()=>this.setState({screen:'global'}),
+      goGlobalModel:()=>this.setState({screen:'global',ver:'v2'}),
+      navTour:s.screen==='tour'?navOn:'', navGlobal:s.screen==='global'?navOn:'',
+      isGeneral:s.mode==='general', isLimited:s.mode==='limited',
+      genStyle:card(s.mode==='general'), limStyle:card(s.mode==='limited'),
+      pickGeneral:()=>this.setState({mode:'general'}), pickLimited:()=>this.setState({mode:'limited'}),
+      useDefault:s.useDefault, toggleDefault:()=>this.setState({useDefault:!s.useDefault,pct:s.gPct,ranks:[...s.gRanks]}),
+      defTxt:s.gPct+'%｜'+s.gRanks.join('/'),
+      pct:pct, setPct:(e)=>this.setState({pct:Number(e.target.value)}),
+      poolTxt:f(pool), potTxt:f(pot), restTxt:f(pool-pot),
+      ranks:ranks, sumTxt:rsum+'%', sumStyle:'font-weight:700;color:'+(rsum===100?'#15803d':'#b91c1c'),
+      addRank:()=>this.setState({ranks:[...s.ranks,0]}), delRank:()=>this.setState({ranks:s.ranks.slice(0,-1)}),
+      itmPct:s.itmPct, setItm:(e)=>this.setState({itmPct:Number(e.target.value),flash:false}),
+      entries:s.entries, setEntries:(e)=>this.setState({entries:Number(e.target.value)}),
+      genRows:genRows, hasRows:genRows.length>0, genSummary:genSummary,
+      v1:()=>this.setState({ver:'v1',flash:false}), v2:()=>this.setState({ver:'v2',flash:false}),
+      v1Style:pill(s.ver==='v1'), v2Style:pill(s.ver==='v2'), isV1:s.ver==='v1', isV2:s.ver==='v2',
+      flash:s.flash, save:()=>this.setState({flash:true}),
+      gPct:s.gPct, setGPct:(e)=>this.setState({gPct:Number(e.target.value),flash:false}),
+      gRanks:gRanks, gSumTxt:gs+'%', gSumStyle:'font-weight:700;color:'+(gs===100?'#15803d':'#b91c1c'),
+      gAdd:()=>this.setState({gRanks:[...s.gRanks,0],flash:false}), gExample:gExample,
+      maxN:maxN, setMaxN:(e)=>this.setState({maxN:Number(e.target.value)||1,page:0,flash:false}),
+      from:from, to:to, prev:()=>this.setState({page:Math.max(0,page-1)}), next:()=>this.setState({page:Math.min(pages-1,page+1)}),
+      jump:(e)=>{const k=Number(e.target.value);if(k>=1&&k<=maxN)this.setState({page:Math.floor((k-1)/10)});},
+      fillStd:()=>this.setState({cols:this.build('std'),flash:false}), fillEven:()=>this.setState({cols:this.build('even'),flash:false}), fillTop:()=>this.setState({cols:this.build('top'),flash:false}),
+      vis:visN.map(k=>({n:k,cur:k===itm})), rows:rows, tot:tot, gSummary:gSummary
+    };
+  }
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script><script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script><script src="dc.js"></script>
+<script>mountDC('dc-tpl','dc-logic',document.getElementById('root'));</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UT 後台功能提案 畫面</title>
+<meta name="description" content="TexasVIP Club 後台（v1.4.0）四項功能提案的可操作畫面原型：獎池提撥自動計算、桌號連動電視、選手依桌分區、賞金賽與技術獎池。">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Noto Sans TC',system-ui,sans-serif;color:#1f2937;background:#eef0f3;line-height:1.6}
+.hero{background:linear-gradient(180deg,#3a5fc4,#4b7fe6);color:#fff;padding:56px max(5vw,16px) 64px}
+.hero .in,.grid{max-width:1180px;margin:0 auto}
+.brand{font-weight:700;font-size:15px;opacity:.9}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.1;margin:10px 0 14px;font-weight:900}
+.hero p{font-size:17px;max-width:720px;margin:0;color:#e8eeff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;padding:0 max(5vw,16px);margin-top:-34px}
+.card{background:#fff;border-radius:14px;padding:22px 22px 18px;box-shadow:0 2px 10px rgba(20,27,51,.10);display:flex;flex-direction:column;gap:6px}
+.card .n{font-size:14px;font-weight:700;color:#5b8def}
+.card h2{font-size:21px;line-height:1.3;margin:0}
+.card p{margin:0;color:#4b5563;font-size:15px;flex:1}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;background:#5b8def;color:#fff;text-decoration:none;font-weight:700;font-size:15px}
+.go:hover{background:#3b6fd8}
+.go:focus-visible{outline:3px solid #141b33;outline-offset:2px}
+footer{max-width:1180px;margin:0 auto;padding:28px max(5vw,16px) 48px;font-size:13px;color:#6b7280}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+<div class="brand">TexasVIP Club 後台 v1.4.0</div>
+<h1>UT 後台功能提案 畫面</h1>
+<p>四個提案都在現有後台上做加法，原有欄位與流程不刪不改。每個畫面都可以直接點選操作。</p>
+</div></header>
+<main class="grid">
+<article class="card">
+<div class="n">提案一</div>
+<h2>獎池提撥自動計算</h2>
+<p>獎金比例只在「錦標賽管理 › 獎池提撥」設定一次，每場錦標賽的「獎池提撥」分頁自動帶入並算出金額，現場不再手算。</p>
+<div class="links"><a class="go" href="main.html">獎池提撥設定 →</a></div>
+</article>
+<article class="card">
+<div class="n">提案二</div>
+<h2>桌號連動電視與工作臺總控</h2>
+<p>設置頁的「桌號」多一個作用：選了哪桌，那桌電視就顯示本場；取消的桌轉為閒置。所有電視集中在工作臺總控。</p>
+<div class="links"><a class="go" href="tables.html">桌號與電視總控 →</a></div>
+</article>
+<article class="card">
+<div class="n">提案三</div>
+<h2>選手頁依桌分區與拆桌提示</h2>
+<p>選手頁改成以桌為單位排列，存活與淘汰分開，找人、看桌況一眼可見，可拆桌時跳出提示。</p>
+<div class="links"><a class="go" href="players.html">選手依桌分區 →</a></div>
+</article>
+<article class="card">
+<div class="n">提案四</div>
+<h2>賞金賽、技術獎池與保證獎池</h2>
+<p>新增「賞金賽」類型：報名費、技術獎池、行政費分開，兩個獎池各自保證、分開計算與發放。</p>
+<div class="links"><a class="go" href="bounty.html">賞金賽設置與試算 →</a><a class="go" href="payout.html">計分牌與賞金發放 →</a></div>
+</article>
+</main>
+<footer>畫面中的選手名稱、人次與金額皆為示意資料。</footer>
+</body>
+</html>

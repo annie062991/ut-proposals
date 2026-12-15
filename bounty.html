@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提案四 賞金賽設置與試算｜UT 後台功能提案 畫面</title>
+<meta name="description" content="新增「賞金賽」類型：報名費、技術獎池、行政費分開，兩個獎池各自保證、分開計算與發放。">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Noto Sans TC',system-ui,sans-serif;color:#1f2937;background:#eef0f3}
+a{color:#3b6fd8}a:hover{color:#2a54ad}
+.side p{margin:0;padding:10px 20px;font-size:14px;color:#fff}
+.num{width:100%;box-sizing:border-box;height:40px;border:1px solid #d1d5db;border-radius:8px;padding:0 12px;font:inherit;font-size:16px;text-align:center;background:#fff}
+.num:focus{outline:2px solid #5b8def;outline-offset:1px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th,.t td{padding:10px 12px;border-bottom:1px solid #eef0f3;text-align:center}
+.t thead th{background:#f7f8fa;font-weight:700;color:#4b5563}
+.t tbody tr:last-child td{border-bottom:0}
+.side button{display:block;width:100%;text-align:left;border:0;background:none;color:#fff;font:inherit;font-size:14px;padding:10px 20px 10px 32px;cursor:pointer;min-height:40px}
+.m{border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px}
+.m th,.m td{padding:4px 5px;text-align:center;border-bottom:1px solid #f0f1f4;white-space:nowrap}
+.m thead th{background:#f7f8fa;position:sticky;top:0;z-index:1}
+.m tbody th{background:#fafbfc;text-align:left;padding-left:10px}
+.cell{width:62px;height:32px;border:1px solid #d1d5db;border-radius:6px;text-align:center;font:inherit;font-size:13px;background:#fff}
+.tv{background:#0d1226;color:#fff;border-radius:10px;aspect-ratio:16/9;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;font-size:12px;border:3px solid #2b324a}
+.side button{display:block;width:100%;text-align:left;border:0;background:none;color:#fff;font:inherit;font-size:14px;padding:10px 20px;cursor:pointer;min-height:40px}
+.lb{font-size:14px;font-weight:700;margin-bottom:6px;display:block}
+.box{height:40px;border:1px solid #d1d5db;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;background:#fff}
+.chip{min-height:44px;min-width:76px;padding:0 14px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+</style>
+<style>
+.utbar{background:#141b33;color:#fff;font-family:'Noto Sans TC',system-ui,sans-serif;padding:10px max(2vw,14px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;position:relative;z-index:50}
+.utbar a{color:#fff;text-decoration:none}
+.utbar .home{font-size:14px;padding:8px 12px;border:1px solid #3a4260;border-radius:99px;white-space:nowrap}
+.utbar .home:hover{background:#232c4d}
+.utbar .ttl{font-weight:700;font-size:16px;flex:1 1 240px;min-width:0}
+.utbar .ttl small{display:block;font-weight:400;font-size:13px;color:#aab4d4}
+.utbar .sw{display:flex;gap:6px;flex-wrap:wrap}
+.utbar .sw a{font-size:14px;padding:8px 14px;border-radius:99px;background:#232c4d}
+.utbar .sw a[aria-current=page]{background:#5b8def;font-weight:700}
+.utbar details{flex:1 1 100%;font-size:14px;color:#d8def2}
+.utbar summary{cursor:pointer;color:#ffd84a;font-weight:700;width:max-content}
+.utbar details p{margin:6px 0 2px;max-width:880px;line-height:1.6}
+.utbar a:focus-visible,.utbar summary:focus-visible{outline:2px solid #ffd84a;outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="utbar">
+<a class="home" href="index.html">← 全部提案</a>
+<div class="ttl">提案四：賞金賽、技術獎池與保證獎池<small>報名費／技術獎池／行政費分開，保證獎池分開補</small></div>
+<nav class="sw" aria-label="切換畫面"><a href="bounty.html" aria-current=page>賞金賽設置與試算</a><a href="payout.html">計分牌與賞金發放</a></nav>
+<details><summary>怎麼操作</summary><p>改報名費、技術獎池、保證金額或參賽人次，下方試算會即時算出兩個獎池各自實收多少、店家要補多少，以及錢圈獎金（只用 ITM 獎池算）。</p></details>
+</header>
+<div id="root"></div>
+<script type="text/x-dc-template" id="dc-tpl">
+
+<div style="min-height: 1500px; display: flex; flex-wrap: wrap">
+<nav class="side" style="flex: 1 1 200px; max-width: 220px; background: linear-gradient(180deg,#3a5fc4,#4b7fe6); padding: 12px 0">
+<p style="font-size: 20px; font-weight: 700; padding-bottom: 18px">TexasVIP.io</p>
+<p>工作臺</p><p style="font-weight: 700">錦標賽管理</p><p style="padding-left: 32px">錦標賽模板</p><p style="padding-left: 32px; background: rgba(255,255,255,0.22)">錦標賽</p><p style="padding-left: 32px">盲注結構</p><p style="padding-left: 32px">獎項發放</p><p style="padding-left: 32px">獎池提撥</p><p>會員管理</p><p>優惠券管理</p><p>活動折抵管理</p><p>俱樂部收支</p><p>發票管理</p><p>報表</p><p>個人信息</p>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 16px 16px 40px; display: flex; flex-direction: column; gap: 14px">
+<div style="font-size: 14px">錦標賽管理 / 錦標賽</div>
+<h1 style="margin: 0; font-size: 20px">N8超百倍Xmas 神秘賞金賽（10606）</h1>
+<div role="tablist" style="display: flex; gap: 4px; background: #fff; padding: 6px; border-radius: 8px; align-self: flex-start; box-shadow: 0 1px 4px rgba(0,0,0,0.12)">
+<button style="border: 0; background: none; padding: 8px 14px; font: inherit; font-size: 14px">選手</button><button style="border: 0; background: none; padding: 8px 14px; font: inherit; font-size: 14px">盲注</button><button style="border: 0; background: none; padding: 8px 14px; font: inherit; font-size: 14px">時鐘</button><button aria-selected="true" style="border: 0; background: #5b8def; color: #fff; padding: 8px 14px; font: inherit; font-size: 14px; border-radius: 6px">設置</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start">
+<div style="flex: 1 1 420px; min-width: 0"><section style="background: #fff; border-radius: 6px"><h2 style="margin: 0; font-size: 17px; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; display: flex; gap: 10px; align-items: center"><span style="width: 4px; height: 18px; background: #5b8def; border-radius: 2px"></span>基本信息（1/2）</h2><div style="padding: 14px 16px 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px"><div><span class="lb"><span style="color: #ef4444">*</span> 錦標賽名稱</span><div class="box">N8超百倍Xmas 神秘賞金賽</div></div><div><span class="lb"><span style="color: #ef4444">*</span> 計劃開始時間</span><div class="box">2026-12-20 19:00:00</div></div><div style="grid-column: 1 / -1; display: grid; grid-template-columns: {{feeCols}}; gap: 12px 14px"><label style="display: block"><span class="lb"><span style="color: #ef4444">*</span> 報名費</span><span style="display: flex"><input type="number" value="{{fee}}" onChange="{{set_fee}}" style="flex: 1; min-width: 0; height: 40px; border: 1px solid #d1d5db; border-radius: 8px 0 0 8px; text-align: center; font: inherit; font-size: 15px"><span class="box" style="width: 32px; border-radius: 0 8px 8px 0; background: #e5e7eb; border-left: 0">元</span></span></label><sc-if value="{{isBounty}}" hint-placeholder-val="{{ true }}"><label style="display: block"><span class="lb"><span style="color: #ef4444">*</span> 技術獎池<span style="background: #ffd84a; color: #4a3b00; font-size: 11px; padding: 1px 6px; border-radius: 99px; margin-left: 6px">新</span></span><span style="display: flex"><input type="number" value="{{bty}}" onChange="{{set_bty}}" style="flex: 1; min-width: 0; height: 40px; border: 2px solid #e0a800; border-radius: 8px 0 0 8px; text-align: center; font: inherit; font-size: 15px"><span class="box" style="width: 32px; border-radius: 0 8px 8px 0; background: #e5e7eb; border-left: 0">元</span></span></label></sc-if><label style="display: block"><span class="lb"><span style="color: #ef4444">*</span> 行政費</span><span style="display: flex"><input type="number" value="{{adm}}" onChange="{{set_adm}}" style="flex: 1; min-width: 0; height: 40px; border: 1px solid #d1d5db; border-radius: 8px 0 0 8px; text-align: center; font: inherit; font-size: 15px"><span class="box" style="width: 32px; border-radius: 0 8px 8px 0; background: #e5e7eb; border-left: 0">元</span></span></label></div><div><span class="lb"><span style="color: #ef4444">*</span> 盲注</span><div class="box" style="justify-content: space-between; padding: 0 12px">50000 60/30/18<span aria-hidden="true">⌄</span></div></div><div><span class="lb"><span style="color: #ef4444">*</span> 起始籌碼</span><div class="box">50000</div></div><div style="grid-column: 1 / -1"><span class="lb">選手實付</span><div style="font-size: 15px; background: #f2f6ff; border-radius: 8px; padding: 10px 12px">{{buyTxt}}</div></div><label style="display: block"><span class="lb">額外獎項提撥</span><span style="display: flex"><input type="number" value="{{extra}}" onChange="{{set_extra}}" style="flex: 1; min-width: 0; height: 40px; border: 1px solid #d1d5db; border-radius: 8px 0 0 8px; text-align: center; font: inherit; font-size: 15px"><span class="box" style="width: 32px; border-radius: 0 8px 8px 0; background: #e5e7eb; border-left: 0">元</span></span></label></div></section></div>
+<div style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 12px"><section style="background: #fff; border-radius: 6px"><h2 style="margin: 0; font-size: 17px; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; display: flex; gap: 10px; align-items: center"><span style="width: 4px; height: 18px; background: #5b8def; border-radius: 2px"></span>基本信息（2/2）</h2><div style="padding: 14px 16px 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px">
+<div><span class="lb"><span style="color: #ef4444">*</span> 遊戲類型</span><div class="box" style="justify-content: space-between; padding: 0 12px">德州撲克<span aria-hidden="true">⌄</span></div></div>
+<div><span class="lb"><span style="color: #ef4444">*</span> 下注類型</span><div class="box" style="justify-content: space-between; padding: 0 12px">無限制<span aria-hidden="true">⌄</span></div></div>
+<label><span class="lb"><span style="color: #ef4444">*</span> 錦標賽類型<span style="background: #ffd84a; color: #4a3b00; font-size: 11px; padding: 1px 6px; border-radius: 99px; margin-left: 6px">新增「賞金賽」</span></span><select onChange="{{setType}}" style="width: 100%; height: 40px; border: 2px solid #e0a800; border-radius: 8px; padding: 0 10px; font: inherit; font-size: 15px; background: #fff"><option value="normal" selected="{{selN}}">一般</option><option value="timed" selected="{{selT}}">限時</option><option value="bounty" selected="{{selB}}">賞金賽</option></select></label>
+<div><span class="lb"><span style="color: #ef4444">*</span> 會員專享</span><div class="box" style="justify-content: space-between; padding: 0 12px">網上公開<span aria-hidden="true">⌄</span></div></div>
+<div><span class="lb"><span style="color: #ef4444">*</span> 每桌人數</span><div class="box">9</div></div>
+<div><span class="lb"><span style="color: #ef4444">*</span> 最大人數</span><div class="box">200</div></div>
+</div></section>
+<div style="font-size: 14px; border-radius: 8px; padding: 10px 14px; {{typeNoteStyle}}">{{typeNote}}</div>
+<section style="background: #fff; border-radius: 6px"><h2 style="margin: 0; font-size: 17px; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; display: flex; gap: 10px; align-items: center"><span style="width: 4px; height: 18px; background: #5b8def; border-radius: 2px"></span>獎項分配設定</h2><div style="padding: 14px 16px 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px">
+<div style="grid-column: 1 / -1"><span class="lb"><span style="color: #ef4444">*</span> 獎池類型</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ptypes}}" as="p" hint-placeholder-count="3"><button onClick="{{p.pick}}" style="{{p.style}}">{{p.label}}</button></sc-for></div></div>
+<sc-if value="{{isGtd}}" hint-placeholder-val="{{ true }}">
+<label style="display: block"><span class="lb"><span style="color: #ef4444">*</span> 保證總獎池<span style="background: #ffd84a; color: #4a3b00; font-size: 11px; padding: 1px 6px; border-radius: 99px; margin-left: 6px">新</span></span><span style="display: flex"><input type="number" value="{{gtd}}" onChange="{{set_gtd}}" style="flex: 1; min-width: 0; height: 40px; border: 2px solid #e0a800; border-radius: 8px 0 0 8px; text-align: center; font: inherit; font-size: 15px"><span class="box" style="width: 32px; border-radius: 0 8px 8px 0; background: #e5e7eb; border-left: 0">元</span></span></label><label style="display: block"><span class="lb"><span style="color: #ef4444">*</span> 其中技術獎池保證<span style="background: #ffd84a; color: #4a3b00; font-size: 11px; padding: 1px 6px; border-radius: 99px; margin-left: 6px">新</span></span><span style="display: flex"><input type="number" value="{{gtdB}}" onChange="{{set_gtdB}}" style="flex: 1; min-width: 0; height: 40px; border: 2px solid #e0a800; border-radius: 8px 0 0 8px; text-align: center; font: inherit; font-size: 15px"><span class="box" style="width: 32px; border-radius: 0 8px 8px 0; background: #e5e7eb; border-left: 0">元</span></span></label><div style="grid-column: 1 / -1; font-size: 14px; color: #374151">ITM 保證獎池＝{{gtdItmTxt}}（自動算出）</div>
+</sc-if>
+</div></section></div>
+</div>
+<sc-if value="{{isBounty}}" hint-placeholder-val="{{ true }}"><section style="background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-size: 18px">獎池試算</h2>
+<label style="display: flex; gap: 10px; align-items: center; font-size: 15px; font-weight: 700">參賽人次（含重購、再入）<input type="number" value="{{entries}}" onChange="{{set_entries}}" style="width: 110px; height: 40px; border: 1px solid #d1d5db; border-radius: 8px; text-align: center; font: inherit; font-size: 16px"></label>
+</div>
+<div style="font-size: 16px; padding: 12px 16px; border-radius: 10px; {{verdictStyle}}">{{verdict}}</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px">
+<sc-for list="{{pools}}" as="p" hint-placeholder-count="2">
+<div style="border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><b style="font-size: 16px">{{p.name}}</b><b style="font-size: 22px">{{p.final}}</b></div>
+<div style="display: flex; height: 26px; border-radius: 6px; overflow: hidden; background: #f3f4f6"><div style="{{p.barA}}"></div><div style="{{p.barB}}"></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #374151"><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: {{p.color}}; margin-right: 4px"></span>選手繳納 {{p.got}}</span><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #e5484d; margin-right: 4px"></span>店家補貼 {{p.top}}</span><span>保證 {{p.gtd}}</span></div>
+<span style="font-size: 13px; color: #6b7280">{{p.use}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px">
+<sc-for list="{{totals}}" as="x" hint-placeholder-count="4"><div style="background: #f7f8fa; border-radius: 10px; padding: 10px 14px"><span style="font-size: 13px; color: #4b5563">{{x.k}}</span><b style="display: block; font-size: 20px; color: {{x.c}}">{{x.v}}</b></div></sc-for>
+</div>
+<div style="border-top: 1px solid #eef0f3; padding-top: 12px; display: flex; flex-direction: column; gap: 8px">
+<b style="font-size: 15px">接到提案一：錢圈獎金只用 ITM 獎池算</b>
+<span style="font-size: 14px; color: #374151">{{itmLine}}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{payouts}}" as="y" hint-placeholder-count="5"><span style="background: #f2f6ff; border-radius: 8px; padding: 6px 10px; font-size: 14px">{{y}}</span></sc-for></div>
+</div>
+</section></sc-if>
+<p style="margin: 0; font-size: 12px; color: #6b7280">示意資料：報名費、人次與保證金額為試算範例，可直接修改數字看結果。錢圈 % 取自「錦標賽獎池計算」試算表。</p>
+</main>
+</div>
+</script>
+<script type="text/x-dc" id="dc-logic" data-props='{"$preview":{"width":1280,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.T={"4":[5000,3000,1500,500],"5":[4000,2500,1700,1100,700],"6":[3500,2500,1700,1100,700,500],"7":[3400,2300,1600,1100,700,500,400],"8":[3000,2040,1540,1140,840,620,460,360],"9":[2800,1980,1520,1140,840,620,460,360,280],"10":[2755,1950,1480,1100,810,600,450,350,275,230],"11":[2700,1950,1410,1050,780,580,450,350,270,240,220],"12":[2700,1860,1380,1010,760,570,430,340,270,240,220,220],"13":[2650,1725,1330,1010,760,570,430,340,265,240,240,220,220],"14":[2600,1680,1310,1000,750,560,420,330,260,230,230,210,210,210],"15":[2600,1670,1250,950,730,550,410,320,260,230,230,210,210,190,190],"16":[2555,1660,1230,930,710,550,420,310,255,220,220,200,200,180,180,180],"17":[2500,1640,1220,920,700,530,400,300,250,220,220,200,200,180,180,170,170],"18":[2500,1600,1200,920,700,530,400,300,250,220,220,190,190,160,160,160,150,150],"19":[2450,1565,1200,920,700,530,400,300,245,210,210,180,180,180,150,150,150,140,140],"20":[2400,1570,1170,900,700,540,400,300,240,200,200,170,170,170,150,150,150,140,140,140],"21":[2400,1550,1150,880,690,530,400,300,240,200,200,170,170,170,150,150,150,130,130,120,120],"22":[2355,1540,1120,870,670,520,400,300,235,200,200,170,170,170,150,150,150,130,130,130,120,120],"23":[2320,1550,1080,870,670,520,400,300,230,190,190,170,170,170,150,150,150,130,130,130,110,110,110],"24":[2300,1500,1060,850,670,520,400,300,230,190,190,170,170,170,150,150,150,130,130,130,110,110,110,110],"25":[2275,1470,1060,830,660,520,400,300,225,190,190,170,170,170,150,150,150,130,130,130,110,110,110,100,100],"26":[2255,1450,1040,830,650,500,390,300,225,190,190,170,170,170,150,150,150,130,130,130,110,110,110,100,100,100],"27":[2255,1450,1040,830,650,500,390,300,225,180,180,160,160,150,150,130,130,130,130,115,115,115,115,100,100,100,100],"28":[2255,1450,1050,830,650,500,380,290,225,180,180,150,150,150,130,130,130,130,115,115,115,115,100,100,100,100,90,90],"29":[2225,1440,1030,820,650,500,370,280,225,180,180,150,150,150,130,130,130,130,115,115,115,115,100,100,100,100,90,90,90],"30":[2240,1450,1030,800,620,480,370,280,220,180,180,150,150,150,130,130,130,130,110,110,110,110,95,95,95,95,90,90,90,90],"31":[2220,1430,1030,800,620,480,370,280,220,180,180,150,150,150,130,130,130,110,110,110,110,95,95,95,95,90,90,90,90,85,85],"32":[2210,1420,1030,800,620,480,370,280,220,180,180,150,150,150,130,130,130,110,110,110,95,95,95,95,85,85,85,85,80,80,80,80],"33":[2195,1420,1030,800,620,480,370,280,215,170,170,170,130,130,130,130,110,110,110,110,95,95,95,95,85,85,85,85,80,80,80,80,80],"34":[2195,1420,1030,800,620,480,370,280,215,170,170,170,130,130,130,130,100,100,100,100,90,90,90,90,85,85,85,85,85,75,75,75,75,75],"35":[2165,1385,1030,800,620,480,370,280,215,170,170,170,130,130,130,130,100,100,100,100,90,90,90,90,90,80,80,80,80,80,75,75,75,75,75],"36":[2155,1390,1030,800,620,480,370,280,215,160,160,160,130,130,130,130,100,100,100,100,90,90,90,90,80,80,80,80,75,75,75,75,70,70,70,70],"37":[2155,1380,1030,800,620,480,370,280,215,160,160,160,130,130,130,130,100,100,100,100,80,80,80,80,80,75,75,75,75,75,75,70,70,70,70,70,70],"38":[2160,1390,1030,800,620,480,370,280,215,160,160,160,120,120,120,120,100,100,100,100,80,80,80,80,75,75,75,75,70,70,70,70,70,65,65,65,65,65],"39":[2140,1390,1030,800,620,480,370,280,210,160,160,160,120,120,120,120,90,90,90,90,80,80,80,80,75,75,75,75,70,70,70,70,70,65,65,65,65,65,65],"40":[2130,1385,1030,800,620,480,370,280,210,160,160,160,120,120,120,120,90,90,90,90,80,80,80,80,80,70,70,70,70,70,65,65,65,65,65,60,60,60,60,60],"41":[2105,1385,1030,800,620,480,370,280,210,160,160,160,120,120,120,120,90,90,90,90,75,75,75,75,70,70,70,70,70,65,65,65,65,65,65,60,60,60,60,60,60],"42":[2065,1385,1030,800,620,480,370,280,205,155,155,155,120,120,120,120,90,90,90,90,75,75,75,75,70,70,70,70,70,65,65,65,65,65,65,60,60,60,60,60,60,60],"43":[2035,1385,1030,800,620,480,370,280,200,155,155,155,120,120,120,120,90,90,90,90,75,75,75,75,70,70,70,70,70,65,65,65,65,65,60,60,60,60,60,55,55,55,55],"44":[2025,1385,1030,800,620,480,370,280,200,150,150,150,120,120,120,120,90,90,90,90,90,70,70,70,70,70,65,65,65,65,65,65,60,60,60,60,60,60,55,55,55,55,55,55],"45":[2025,1380,1030,800,620,480,370,280,200,150,150,150,120,120,120,120,90,90,90,90,70,70,70,70,65,65,65,65,65,60,60,60,60,60,60,60,60,55,55,55,55,55,55,55,55],"46":[2005,1360,1030,810,640,500,380,280,200,150,150,150,115,115,115,115,90,90,90,90,70,70,70,70,65,65,65,65,60,60,60,60,60,55,55,55,55,55,55,55,50,50,50,50,50,50],"47":[2005,1360,1030,810,640,500,380,280,200,140,140,140,110,110,110,110,90,90,90,90,70,70,70,70,65,65,65,65,60,60,60,60,60,55,55,55,55,55,55,55,50,50,50,50,50,50,50],"48":[2005,1355,1030,810,640,500,380,280,200,140,140,140,110,110,110,110,80,80,80,80,70,70,70,70,65,65,65,65,60,60,60,60,55,55,55,55,55,55,55,55,50,50,50,50,50,50,50,50],"49":[2005,1360,1030,810,640,500,380,280,200,130,130,130,100,100,100,100,80,80,80,80,70,70,70,70,65,65,65,65,60,60,60,60,60,60,55,55,55,55,55,55,55,50,50,50,50,50,50,50,50],"50":[2005,1355,1030,810,640,500,380,280,200,130,130,130,90,90,90,90,75,75,75,75,70,70,70,70,65,65,65,65,65,60,60,60,60,60,60,55,55,55,55,55,55,55,50,50,50,50,50,50,50,50]};this.state={fee:1500,bty:1000,adm:500,extra:0,gtd:500000,gtdB:200000,entries:150,ptype:'gtd',ttype:'bounty'};}
+  renderVals(){
+    const s=this.state, f=(n)=>Math.round(n).toLocaleString('en-US');
+    const num=(k)=>(e)=>this.setState({[k]:Number(e.target.value)||0});
+    const isB=s.ttype==='bounty'; const gtdOn=isB&&s.ptype==='gtd'; const bty=isB?s.bty:0;
+    const gI=gtdOn?Math.max(0,s.gtd-s.gtdB):0, gB=gtdOn?s.gtdB:0;
+    const gotI=s.entries*s.fee-s.extra, gotB=s.entries*bty;
+    const topI=Math.max(0,gI-gotI), topB=Math.max(0,gB-gotB);
+    const finI=gotI+topI, finB=gotB+topB, top=topI+topB;
+    const bar=(got,tp,fin,c)=>{const w=fin>0?got/fin*100:0;return ['width:'+w+'%;background:'+c,'width:'+(100-w)+'%;background:#e5484d'];};
+    const [aI,bI]=bar(gotI,topI,finI,'#5b8def'), [aB,bB]=bar(gotB,topB,finB,'#9b6be8');
+    const pools=[
+      {name:'ITM 獎池（錢圈獎金）',final:f(finI),got:f(gotI),top:f(topI),gtd:gtdOn?f(gI):'—',barA:aI,barB:bI,color:'#5b8def',use:'＝ 報名費 × 人次'+(s.extra?' − 額外獎項提撥':'')+'，只用來算錢圈名次獎金'},
+      {name:'技術獎池（神秘賞金／人頭）',final:f(finB),got:f(gotB),top:f(topB),gtd:gtdOn?f(gB):'—',barA:aB,barB:bB,color:'#9b6be8',use:'＝ 技術獎池 × 人次，只進神秘賞金或人頭獎，不參與 ITM'}];
+    const verdict=!gtdOn?'未設保證獎池：兩個獎池都照實收。':top>0?'未過保：店家共需補貼 '+f(top)+'（ITM 補 '+f(topI)+'、技術獎池補 '+f(topB)+'）。補完後總獎池 '+f(finI+finB)+'，其中技術獎池 '+f(finB)+'。':'已過保：兩個獎池都超過保證，店家不用補。';
+    const verdictStyle=top>0?'background:#fdf0f0;color:#8a1c1c;border:1px solid #f5c2c2':'background:#e8f7ee;color:#14532d;border:1px solid #9ad8b1';
+    const itm=Math.round(s.entries*0.12+1e-9), col=this.T[itm];
+    let payouts=[], itmLine;
+    if(col){const a=col.map(p=>Math.round(finI*p/10000/100)*100);const d=a.reduce((x,y)=>x+y,0)-finI;a[0]-=d;payouts=a.slice(0,5).map((v,i)=>'第'+(i+1)+'名 '+f(v));if(a.length>5)payouts.push('…共 '+a.length+' 名');
+      itmLine='ITM 獎池 '+f(finI)+'（含店家補貼 '+f(topI)+'）÷ 錢圈 '+itm+' 人（'+s.entries+' × 12%）；技術獎池 '+f(finB)+' 不計入。';}
+    else itmLine='錢圈 '+itm+' 人超出 ITM 表範圍（4–50 人）。';
+    return {
+      fee:s.fee,bty:s.bty,adm:s.adm,extra:s.extra,gtd:s.gtd,gtdB:s.gtdB,entries:s.entries,
+      set_fee:num('fee'),set_bty:num('bty'),set_adm:num('adm'),set_extra:num('extra'),set_gtd:num('gtd'),set_gtdB:num('gtdB'),set_entries:num('entries'),
+      buyTxt:isB?'報名費 '+f(s.fee)+' ＋ 技術獎池 '+f(s.bty)+' ＋ 行政費 '+f(s.adm)+' ＝ 每次買入 '+f(s.fee+s.bty+s.adm):'報名費 '+f(s.fee)+' ＋ 行政費 '+f(s.adm)+' ＝ 每次買入 '+f(s.fee+s.adm),
+      isBounty:isB, feeCols:isB?'repeat(3, minmax(0, 1fr))':'repeat(2, minmax(0, 1fr))',
+      selN:s.ttype==='normal', selT:s.ttype==='timed', selB:isB, setType:(e)=>this.setState({ttype:e.target.value}),
+      typeNote:isB?'賞金賽：顯示技術獎池欄位、可設保證獎池拆分；時鐘的計分牌出現「賞金發放」欄與技術獎池餘額。':'一般／限時：照舊。沒有技術獎池欄位，獎池類型只有自動計算、固定獎池，計分牌維持原本欄位。',
+      typeNoteStyle:isB?'background:#f3edff;color:#4c2a99':'background:#f7f8fa;color:#374151',
+      ptypes:(isB?[['auto','自動計算'],['fixed','固定獎池'],['gtd','保證獎池']]:[['auto','自動計算'],['fixed','固定獎池']]).map(([k,l])=>({label:l,pick:()=>this.setState({ptype:k}),style:'height:40px;padding:0 18px;border-radius:8px;font:inherit;font-size:14px;cursor:pointer;'+((s.ptype===k||(!isB&&s.ptype==='gtd'&&k==='auto'))?'background:#5b8def;color:#fff;border:0':'background:#fff;border:1px solid #d1d5db')})),
+      isGtd:gtdOn, gtdItmTxt:f(gI),
+      pools:pools, verdict:verdict, verdictStyle:verdictStyle,
+      totals:[{k:'選手繳納合計（不含行政費）',v:f(gotI+gotB),c:'#1f2937'},{k:'店家補貼',v:f(top),c:top>0?'#b42318':'#15803d'},{k:'總獎池',v:f(finI+finB),c:'#1f2937'},{k:'行政費收入',v:f(s.entries*s.adm),c:'#1f2937'}],
+      itmLine:itmLine, payouts:payouts
+    };
+  }
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script><script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script><script src="dc.js"></script>
+<script>mountDC('dc-tpl','dc-logic',document.getElementById('root'));</script>
+</body>
+</html>

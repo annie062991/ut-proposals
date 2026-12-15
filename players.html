@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提案三 選手依桌分區｜UT 後台功能提案 畫面</title>
+<meta name="description" content="選手頁改成以桌為單位排列，存活與淘汰分開，找人、看桌況一眼可見，可拆桌時跳出提示。">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Noto Sans TC',system-ui,sans-serif;color:#1f2937;background:#eef0f3}
+a{color:#3b6fd8}a:hover{color:#2a54ad}
+.side p{margin:0;padding:10px 20px;font-size:14px;color:#fff}
+.num{width:100%;box-sizing:border-box;height:40px;border:1px solid #d1d5db;border-radius:8px;padding:0 12px;font:inherit;font-size:16px;text-align:center;background:#fff}
+.num:focus{outline:2px solid #5b8def;outline-offset:1px}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th,.t td{padding:10px 12px;border-bottom:1px solid #eef0f3;text-align:center}
+.t thead th{background:#f7f8fa;font-weight:700;color:#4b5563}
+.t tbody tr:last-child td{border-bottom:0}
+.side button{display:block;width:100%;text-align:left;border:0;background:none;color:#fff;font:inherit;font-size:14px;padding:10px 20px 10px 32px;cursor:pointer;min-height:40px}
+.m{border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px}
+.m th,.m td{padding:4px 5px;text-align:center;border-bottom:1px solid #f0f1f4;white-space:nowrap}
+.m thead th{background:#f7f8fa;position:sticky;top:0;z-index:1}
+.m tbody th{background:#fafbfc;text-align:left;padding-left:10px}
+.cell{width:62px;height:32px;border:1px solid #d1d5db;border-radius:6px;text-align:center;font:inherit;font-size:13px;background:#fff}
+.tv{background:#0d1226;color:#fff;border-radius:10px;aspect-ratio:16/9;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;font-size:12px;border:3px solid #2b324a}
+.side button{display:block;width:100%;text-align:left;border:0;background:none;color:#fff;font:inherit;font-size:14px;padding:10px 20px;cursor:pointer;min-height:40px}
+.lb{font-size:14px;font-weight:700;margin-bottom:6px;display:block}
+.box{height:40px;border:1px solid #d1d5db;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;background:#fff}
+.chip{min-height:44px;min-width:76px;padding:0 14px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+</style>
+<style>
+.utbar{background:#141b33;color:#fff;font-family:'Noto Sans TC',system-ui,sans-serif;padding:10px max(2vw,14px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;position:relative;z-index:50}
+.utbar a{color:#fff;text-decoration:none}
+.utbar .home{font-size:14px;padding:8px 12px;border:1px solid #3a4260;border-radius:99px;white-space:nowrap}
+.utbar .home:hover{background:#232c4d}
+.utbar .ttl{font-weight:700;font-size:16px;flex:1 1 240px;min-width:0}
+.utbar .ttl small{display:block;font-weight:400;font-size:13px;color:#aab4d4}
+.utbar .sw{display:flex;gap:6px;flex-wrap:wrap}
+.utbar .sw a{font-size:14px;padding:8px 14px;border-radius:99px;background:#232c4d}
+.utbar .sw a[aria-current=page]{background:#5b8def;font-weight:700}
+.utbar details{flex:1 1 100%;font-size:14px;color:#d8def2}
+.utbar summary{cursor:pointer;color:#ffd84a;font-weight:700;width:max-content}
+.utbar details p{margin:6px 0 2px;max-width:880px;line-height:1.6}
+.utbar a:focus-visible,.utbar summary:focus-visible{outline:2px solid #ffd84a;outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="utbar">
+<a class="home" href="index.html">← 全部提案</a>
+<div class="ttl">提案三：選手頁依桌分區與拆桌提示<small>選手頁：依桌分區、存活與淘汰分開</small></div>
+
+<details><summary>怎麼操作</summary><p>搜尋框輸入暱稱、ID 或座位（例：2-5），會直接標黃並寫出在第幾桌幾號位。上方切換「存活／已淘汰／全部」。</p></details>
+</header>
+<div id="root"></div>
+<script type="text/x-dc-template" id="dc-tpl">
+
+<div style="min-height: 1400px; display: flex; flex-wrap: wrap">
+<nav class="side" style="flex: 1 1 200px; max-width: 220px; background: linear-gradient(180deg,#3a5fc4,#4b7fe6); padding: 12px 0">
+<p style="font-size: 20px; font-weight: 700; padding-bottom: 18px">TexasVIP.io</p>
+<p>工作臺</p><p style="font-weight: 700">錦標賽管理</p><p style="padding-left: 32px">錦標賽模板</p><p style="padding-left: 32px; background: rgba(255,255,255,0.22)">錦標賽</p><p style="padding-left: 32px">盲注結構</p><p style="padding-left: 32px">獎項發放</p><p style="padding-left: 32px">獎池提撥</p><p>會員管理</p><p>優惠券管理</p><p>活動折抵管理</p><p>俱樂部收支</p><p>發票管理</p><p>報表</p><p>個人信息</p>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 16px 20px 40px; display: flex; flex-direction: column; gap: 14px">
+<div style="font-size: 14px">錦標賽管理 / 錦標賽</div>
+<div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; align-items: center"><h1 style="margin: 0; font-size: 20px">N8超百倍Xmas 神秘賞金賽（10606）</h1><button style="height: 36px; padding: 0 28px; border: 0; border-radius: 99px; background: #9b6be8; color: #fff; font: inherit; font-size: 14px">返回</button></div>
+<div role="tablist" style="display: flex; gap: 4px; background: #fff; padding: 6px; border-radius: 8px; align-self: flex-start; box-shadow: 0 1px 4px rgba(0,0,0,0.12)">
+<button aria-selected="true" style="border: 0; background: #5b8def; color: #fff; padding: 8px 14px; font: inherit; font-size: 14px; border-radius: 6px">選手</button>
+<button style="border: 0; background: none; padding: 8px 14px; font: inherit; font-size: 14px">盲注</button>
+<button style="border: 0; background: none; padding: 8px 14px; font: inherit; font-size: 14px">時鐘</button>
+<button style="border: 0; background: none; padding: 8px 14px; font: inherit; font-size: 14px">設置</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><button style="height: 36px; padding: 0 18px; border: 0; border-radius: 99px; background: #a9c1f5; color: #fff; font: inherit; font-size: 14px">＋ 添加選手</button><button style="height: 36px; padding: 0 18px; border: 0; border-radius: 99px; background: #a9c1f5; color: #fff; font: inherit; font-size: 14px">登記 / 發放籌碼</button><button style="height: 36px; padding: 0 18px; border: 0; border-radius: 99px; background: #a9c1f5; color: #fff; font: inherit; font-size: 14px">重購</button><button style="height: 36px; padding: 0 18px; border: 0; border-radius: 99px; background: #a9c1f5; color: #fff; font: inherit; font-size: 14px">增購</button><button style="height: 36px; padding: 0 18px; border: 0; border-radius: 99px; background: #5b8def; color: #fff; font: inherit; font-size: 14px">再入</button><button style="height: 36px; padding: 0 18px; border: 0; border-radius: 99px; background: #5b8def; color: #fff; font: inherit; font-size: 14px">合併桌子</button><button style="height: 36px; padding: 0 18px; border: 0; border-radius: 99px; background: #5b8def; color: #fff; font: inherit; font-size: 14px">拆分桌子</button></div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<input type="search" placeholder="會員ID／暱稱／桌號／座位號（例：2-5）" value="{{q}}" onInput="{{setQ}}" aria-label="搜尋選手" style="width: 320px; max-width: 100%; height: 40px; border: 1px solid #d1d5db; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 15px">
+<button onClick="{{clearQ}}" style="height: 40px; padding: 0 18px; border: 1px solid #d1d5db; border-radius: 99px; background: #fff; font: inherit; font-size: 14px">清除</button>
+<span style="font-size: 14px; color: #1f2937; font-weight: 700">{{hit}}</span>
+</div>
+<sc-if value="{{showTip}}" hint-placeholder-val="{{ true }}">
+<div role="status" style="background: #fff3b0; border: 2px solid #e0a800; border-radius: 10px; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<span style="font-size: 15px; color: #4a3b00"><b>可拆一桌</b>　存活 {{aliveN}} 人、目前開 {{openT}} 桌，{{needT}} 桌即可坐下（每桌 9 人）。請現場決定要拆哪一桌。</span>
+<button onClick="{{dismiss}}" style="height: 40px; padding: 0 20px; border: 0; border-radius: 99px; background: #4a3b00; color: #fff; font: inherit; font-size: 14px">知道了</button>
+</div>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{showAlive}}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{tables}}" as="tb" hint-placeholder-count="3">
+<section style="background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; padding: 10px 16px; background: #f2f6ff; border-bottom: 1px solid #e3eafc">
+<h2 style="margin: 0; font-size: 17px; color: #2a54ad">第{{tb.n}}桌</h2>
+<span style="font-size: 13px; color: #4b5563">存活 {{tb.alive}} 人 · 空位 {{tb.empty}} · 本桌籌碼合計 {{tb.chips}}</span>
+</div>
+<div style="padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px">
+<sc-for list="{{tb.seats}}" as="c" hint-placeholder-count="9">
+<div style="{{c.style}}">
+<span style="display: flex; justify-content: space-between; align-items: center"><b style="font-size: 15px; color: #2a54ad">{{c.seat}}</b><sc-if value="{{c.ticket}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; background: #ede4ff; color: #6b3fc4; padding: 1px 6px; border-radius: 99px">用券</span></sc-if></span>
+<sc-if value="{{c.has}}" hint-placeholder-val="{{ true }}"><span style="display: block; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.name}}</span><span style="display: block; font-size: 12px; color: #6b7280">{{c.id}} · 買入 {{c.buy}}</span></sc-if>
+<sc-if value="{{c.empty}}" hint-placeholder-val="{{ false }}"><span style="display: block; font-size: 13px; color: #9ca3af; padding: 8px 0">空位</span></sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-for>
+</sc-if>
+
+<sc-if value="{{showOut}}" hint-placeholder-val="{{ false }}">
+<section style="background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); overflow: hidden">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; padding: 10px 16px; background: #fdf0f0; border-bottom: 1px solid #f7d6d6">
+<h2 style="margin: 0; font-size: 17px; color: #b42318">已淘汰（{{outCount}} 人）</h2>
+<span style="font-size: 13px; color: #4b5563">依淘汰順序，最近淘汰在最前；保留原本桌位方便追查</span>
+</div>
+<div style="padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px">
+<sc-for list="{{outs}}" as="o" hint-placeholder-count="12">
+<div style="{{o.style}}">
+<span style="display: flex; justify-content: space-between; font-size: 12px; color: #b42318"><span>第 {{o.rank}} 名</span><span style="color: #6b7280">原 {{o.seat}}</span></span>
+<span style="display: block; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{o.name}}</span>
+<span style="display: block; font-size: 12px; color: #6b7280">{{o.id}} · 買入 {{o.buy}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+</sc-if>
+<p style="margin: 0; font-size: 12px; color: #6b7280">示意資料：選手名稱與 ID 為虛構範例。每張卡片點開仍是原本的操作選單（登記、發放籌碼、淘汰、重購、移動座位、退賽）。</p>
+</main>
+</div>
+</script>
+<script type="text/x-dc" id="dc-logic" data-props='{"$preview":{"width":1280,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={q:'',tab:'alive',tipOff:false};
+    const names=['P2884','P5232','Alma','阿哲','小魚','Kevin','Tree','Mike','BEN BEN','Jason','Derek','海綿','佑廷','一元','Jshane','BC','旭','P0535','Rex','禹捷','Tiff','jamie','那道光','Ethan','Rocky','小安','Leo','阿福','Momo','P6913','Ivy','老K','小白','阿凱','Kiki','P7788','Sam','大頭','Coco','P1024','Nina','阿龍','Andy','P3301','小莫','Owen','Yuki','P5150','Ray','阿傑','Gina','P8020','Hank','小新','P4411'];
+    let id=265880; const P=names.map((n,i)=>({name:n,id:String(id-i*37),buy:(i%3===0?4800:2400),ticket:i%5===1}));
+    const seats={1:[1,3,4,5,6,7],2:[2,5,7,8,9],3:[1,2,3,4,6,8,9]};
+    let k=0; this.alive=[];
+    for(const [t,arr] of Object.entries(seats))for(const s of arr){this.alive.push({...P[k],t:Number(t),s:s,chips:20000+((k*7919)%60000)});k++;}
+    this.out=P.slice(k).map((p,i)=>({...p,rank:k+1+i,seat:((i%5)+1)+'-'+((i*4)%9+1)}));
+  }
+  renderVals(){
+    const s=this.state, q=s.q.trim().toLowerCase();
+    const match=(p,seat)=>q&&(p.name.toLowerCase().includes(q)||p.id.includes(q)||seat===q||('第'+seat.split('-')[0]+'桌')===q);
+    const f=(n)=>Number(n).toLocaleString('en-US');
+    const base='border-radius:8px;padding:8px 10px;min-height:76px;display:flex;flex-direction:column;gap:2px;';
+    let hits=[];
+    const tables=[1,2,3].map(n=>{const ps=this.alive.filter(p=>p.t===n);
+      const seats=[];for(let i=1;i<=9;i++){const p=ps.find(x=>x.s===i);const seat=n+'-'+i;const m=p&&match(p,seat);if(m)hits.push(p.name+' 在第'+n+'桌 '+i+'號位');
+        seats.push(p?{has:true,empty:false,seat:seat,name:p.name,id:p.id,buy:f(p.buy),ticket:p.ticket,style:base+(m?'background:#fff3b0;border:2px solid #e0a800':'background:#fff;border:1px solid #e5e7eb')+(q&&!m?';opacity:0.35':'')}
+          :{has:false,empty:true,seat:seat,ticket:false,style:base+'background:repeating-linear-gradient(45deg,#fafafa 0 6px,#f3f4f6 6px 12px);border:1px dashed #d1d5db'+(q?';opacity:0.35':'')});}
+      return {n:n,alive:ps.length,empty:9-ps.length,chips:f(ps.reduce((a,p)=>a+p.chips,0)),seats:seats};});
+    const outs=this.out.map(p=>{const m=match(p,p.seat);if(m)hits.push(p.name+' 已淘汰（第 '+p.rank+' 名）');return{...p,buy:f(p.buy),style:base+(m?'background:#fff3b0;border:2px solid #e0a800':'background:#fff;border:1px solid #f1d2d2')+(q&&!m?';opacity:0.35':'')};});
+    const tabBtn=(k,l)=>({label:l,pick:()=>this.setState({tab:k}),style:'height:40px;padding:0 18px;border-radius:99px;font:inherit;font-size:14px;cursor:pointer;'+(s.tab===k?'background:#141b33;color:#fff;border:0':'background:#fff;border:1px solid #d1d5db')});
+    const S=9, aliveN=this.alive.length, openT=new Set(this.alive.map(p=>p.t)).size, needT=Math.ceil(aliveN/S);
+    return {
+      showTip:openT>needT&&!s.tipOff, aliveN:aliveN, openT:openT, needT:needT, dismiss:()=>this.setState({tipOff:true}),
+      q:s.q, setQ:(e)=>this.setState({q:e.target.value}), clearQ:()=>this.setState({q:''}),
+      hit:q?(hits.length?'找到：'+hits.slice(0,3).join('；'):'查無此選手'):'',
+      tabs:[tabBtn('alive','存活（'+this.alive.length+' 人 · 3 桌）'),tabBtn('out','已淘汰（'+this.out.length+' 人）'),tabBtn('all','全部')],
+      showAlive:s.tab!=='out', showOut:s.tab!=='alive',
+      tables:tables, outs:outs, outCount:this.out.length
+    };
+  }
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script><script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script><script src="dc.js"></script>
+<script>mountDC('dc-tpl','dc-logic',document.getElementById('root'));</script>
+</body>
+</html>
