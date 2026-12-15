@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>提案一 獎池提撥設定｜UT 後台功能提案 畫面</title>
-<meta name="description" content="獎金比例只在「錦標賽管理 › 獎池提撥」設定一次，每場錦標賽的「獎池提撥」分頁自動帶入並算出金額，現場不再手算。">
+<title>提案一 獎池提撥｜UT 後台功能提案 畫面</title>
+<meta name="description" content="獎池提撥：先在設定頁填好，自動帶入每場錦標賽">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -26,33 +26,21 @@ a{color:#3b6fd8}a:hover{color:#2a54ad}
 .cell{width:62px;height:32px;border:1px solid #d1d5db;border-radius:6px;text-align:center;font:inherit;font-size:13px;background:#fff}
 </style>
 <style>
-.utbar{background:#141b33;color:#fff;font-family:'Noto Sans TC',system-ui,sans-serif;padding:10px max(2vw,14px);display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;position:relative;z-index:50}
-.utbar a{color:#fff;text-decoration:none}
-.utbar .home{font-size:14px;padding:8px 12px;border:1px solid #3a4260;border-radius:99px;white-space:nowrap}
-.utbar .home:hover{background:#232c4d}
-.utbar .ttl{font-weight:700;font-size:16px;flex:1 1 240px;min-width:0}
-.utbar .ttl small{display:block;font-weight:400;font-size:13px;color:#aab4d4}
-.utbar .sw{display:flex;gap:6px;flex-wrap:wrap}
-.utbar .sw a{font-size:14px;padding:8px 14px;border-radius:99px;background:#232c4d}
-.utbar .sw a[aria-current=page]{background:#5b8def;font-weight:700}
-.utbar details{flex:1 1 100%;font-size:14px;color:#d8def2}
-.utbar summary{cursor:pointer;color:#ffd84a;font-weight:700;width:max-content}
-.utbar details p{margin:6px 0 2px;max-width:880px;line-height:1.6}
-.utbar a:focus-visible,.utbar summary:focus-visible{outline:2px solid #ffd84a;outline-offset:2px}
-@media (max-width:860px){
-#root nav.side{flex:1 1 100%!important;max-width:none!important;display:flex!important;flex-wrap:nowrap;overflow-x:auto;padding:4px 8px!important;align-items:center}
-#root nav.side>*{flex:none;width:auto!important;white-space:nowrap;padding:10px 12px!important}
-#root nav.side>p:first-child{font-size:16px!important}
-}
-</style>
+.pv{position:fixed;top:12px;z-index:1000;display:flex;gap:4px;align-items:center;background:rgba(24,24,24,.92);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:4px;box-shadow:0 4px 16px rgba(0,0,0,.25);font:500 14px/1.2 system-ui,-apple-system,'Noto Sans TC',sans-serif}
+.pv a{color:#eee;text-decoration:none;display:flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border-radius:8px;white-space:nowrap}
+.pv a:hover{background:rgba(255,255,255,.1)}
+.pv a[aria-current=page]{background:rgba(255,255,255,.16);color:#fff}
+.pv a:focus-visible{outline:2px solid #8ab4ff;outline-offset:1px}
+.pv.l{left:12px;max-width:calc(100vw - 24px)}
+.pv.l span{overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.pv.r{right:12px}
+@media (max-width:700px){.pv.r{top:auto;bottom:12px}}
+.emb .pv{display:none}
+</style><script>if(location.search.indexOf('embed')>-1)document.documentElement.classList.add('emb')</script>
 </head>
 <body>
-<header class="utbar">
-<a class="home" href="index.html">← 全部提案</a>
-<div class="ttl">提案一：獎池提撥自動計算<small>獎池提撥：先在設定頁填好，自動帶入每場錦標賽</small></div>
+<nav class="pv l" aria-label="返回"><a href="index.html#p1" title="回到全部提案"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>獎池提撥：先在設定頁填好，自動帶入每場錦標賽</span></a></nav>
 
-<details><summary>怎麼操作</summary><p>左側選單點「獎池提撥」進入設定頁，第二個按鈕是「一般錦標賽獎勵模型」（錢圈 1–100 人自由調整 %）。改完按保存，再點「錦標賽」就會看到本場分頁自動帶入新數字。</p></details>
-</header>
 <div id="root"></div>
 <script type="text/x-dc-template" id="dc-tpl">
 

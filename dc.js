@@ -110,7 +110,14 @@
       props[name] = v;
     });
     if (low === 'select' && props.value === undefined && props.defaultValue === undefined) {
-      node.kids.forEach(function (o) { if (o.tag && o.tag.toLowerCase() === 'option' && o.attrs.some(function (p) { return p[0] === 'selected'; })) props.defaultValue = textOf(o); });
+      var pick;
+      node.kids.forEach(function (o) {
+        if (!o.tag || o.tag.toLowerCase() !== 'option') return;
+        var sel = null, ov = null;
+        o.attrs.forEach(function (p) { if (p[0] === 'selected') sel = p[1] == null ? true : val(p[1], scope); if (p[0] === 'value') ov = val(p[1], scope); });
+        if (pick === undefined && sel && sel !== 'false') pick = ov != null ? ov : textOf(o);
+      });
+      if (pick !== undefined) { if (hasHandler) props.value = pick; else props.defaultValue = pick; }
     }
     if (low === 'textarea') { if (props.value === undefined && props.defaultValue === undefined) props.defaultValue = textOf(node); return h('textarea', props); }
     if (VOID[low]) return h(tag, props);
