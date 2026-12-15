@@ -48,6 +48,11 @@ a{color:#3b6fd8}a:hover{color:#2a54ad}
 .utbar summary{cursor:pointer;color:#ffd84a;font-weight:700;width:max-content}
 .utbar details p{margin:6px 0 2px;max-width:880px;line-height:1.6}
 .utbar a:focus-visible,.utbar summary:focus-visible{outline:2px solid #ffd84a;outline-offset:2px}
+@media (max-width:860px){
+#root nav.side{flex:1 1 100%!important;max-width:none!important;display:flex!important;flex-wrap:nowrap;overflow-x:auto;padding:4px 8px!important;align-items:center}
+#root nav.side>*{flex:none;width:auto!important;white-space:nowrap;padding:10px 12px!important}
+#root nav.side>p:first-child{font-size:16px!important}
+}
 </style>
 </head>
 <body>
